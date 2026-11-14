@@ -395,13 +395,13 @@ Expected: Kavya greets you in Tanglish, says she's an AI assistant from Nila Hom
 - Consumes: `Persona.from_dict`, `caller_instructions`, `load_personas` (Task 2); `ArenaAgent`, `attach_session_logging`, `call_dir_from_metadata` (Task 5).
 - Produces: worker `vaani-caller`. It reads the persona from job metadata key `persona` (a dict). If that key is missing (console mode), it uses `load_personas(Path("personas/personas.toml"))[os.environ["ARENA_PERSONA"]]`. Session: `RealtimeModel(model=settings.caller_model, voice=persona.voice)`, with `room_options=room_io.RoomOptions(participant_kinds=[AGENT])`. It does **not** call `generate_reply` at start. It logs to `events.caller.jsonl`.
 
-- [ ] **Step 1: Implement `arena/caller_agent.py`**
+- [x] **Step 1: Implement `arena/caller_agent.py`**
 - [ ] **Step 2: Manual check: you play Kavya**
 
 Run: `$env:ARENA_PERSONA="p02_english_price_pusher"; uv run python -m arena.caller_agent console`
 Expected: the caller stays silent until you greet them, then answers in Indian English as a rushed person who keeps asking for the price. It never admits to being an AI.
 
-- [ ] **Step 3: Commit**: `git add -A; git commit -m "feat: persona caller worker"`
+- [x] **Step 3: Commit**: `git add -A; git commit -m "feat: persona caller worker"`
 
 ---
 

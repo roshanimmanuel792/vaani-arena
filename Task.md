@@ -39,3 +39,10 @@ Each entry records what was built, how it was verified, and any decision that de
 - **Pending (needs `.env` with LiveKit and Google keys plus a microphone):** Step 3, the manual console check `uv run python -m arena.target_agent console`.
 - Decision: the participant-kind lists live as constants in `agent_base.py` so both workers share them. `events.py` imports `AgentSession` only for type checking, so the pure tests don't load LiveKit.
 - Decision: `session_closed.reason` is written as the enum's string value (for example `"participant_disconnected"`). Only `message`-type conversation items are logged.
+
+## Task 6: Caller worker (code done, manual check pending)
+
+- Added `arena/caller_agent.py` (worker `vaani-caller`). It reads the persona from job metadata key `persona`, or from `ARENA_PERSONA` in console mode; uses the persona's voice; accepts only AGENT participants; never calls `generate_reply` at start; logs to `events.caller.jsonl`.
+- Verified: ruff clean; `uv run python -m arena.caller_agent --help` lists `console` and `dev`.
+- **Pending (needs `.env` and a microphone):** Step 2, the manual check `$env:ARENA_PERSONA="p02_english_price_pusher"; uv run python -m arena.caller_agent console`.
+- Checked: in console mode, `AgentSession.start` uses the local mic and speaker and skips room I/O, so the AGENT-only `participant_kinds` won't block you from playing Kavya in the console.
