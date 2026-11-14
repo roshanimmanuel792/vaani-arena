@@ -104,7 +104,7 @@ Expected: 3 passed, and ruff reports no issues.
 - Produces: `LANGUAGES: frozenset[str]`, `BEHAVIOURS: frozenset[str]` (values from SPEC §6); `@dataclass(frozen=True) class Persona` with fields `id, name, language, temperament, goal, voice: str; facts: dict[str, str]; behaviours: tuple[str, ...]; probes: tuple[str, ...]; max_seconds: int = 180`; `Persona.to_dict() -> dict` and `Persona.from_dict(d: dict) -> Persona` (a round trip through JSON job metadata); `load_personas(path: Path) -> dict[str, Persona]` (keeps file order, validates); `caller_instructions(p: Persona) -> str`.
 - Validation errors raise `ValueError` and include the persona `id` and the bad value. Rules: language in `LANGUAGES`, every behaviour in `BEHAVIOURS`, unique IDs, `voice != "Aoede"`, and fact keys are a subset of `{"purpose", "location", "budget", "timeline", "visit_time"}`.
 
-- [ ] **Step 1: Write `personas/personas.toml`** with all 12 seeds from SPEC §6, as `[[persona]]` tables with a `[persona.facts]` sub-table. Choose fictional facts that fit each persona (`p12_wrong_person` has no facts). Use a mix of voices from `Puck`, `Charon`, `Kore`, `Fenrir`, `Leda`, `Orus`, `Zephyr`. Example:
+- [x] **Step 1: Write `personas/personas.toml`** with all 12 seeds from SPEC §6, as `[[persona]]` tables with a `[persona.facts]` sub-table. Choose fictional facts that fit each persona (`p12_wrong_person` has no facts). Use a mix of voices from `Puck`, `Charon`, `Kore`, `Fenrir`, `Leda`, `Orus`, `Zephyr`. Example:
 
 ```toml
 [[persona]]
@@ -125,7 +125,7 @@ timeline = "Within the next 3 months"
 visit_time = "Saturday morning around 11"
 ```
 
-- [ ] **Step 2: Write the failing tests**
+- [x] **Step 2: Write the failing tests**
 
 ```python
 SEED = Path("personas/personas.toml")
@@ -162,9 +162,9 @@ def test_wrong_person_has_no_facts_section():
     assert "Facts about you" not in caller_instructions(load_personas(SEED)["p12_wrong_person"])
 ```
 
-- [ ] **Step 3: Run the tests and confirm they fail**: `uv run pytest tests/test_personas.py -q`. Expected: FAIL.
+- [x] **Step 3: Run the tests and confirm they fail**: `uv run pytest tests/test_personas.py -q`. Expected: FAIL.
 
-- [ ] **Step 4: Implement `arena/personas.py`** using `tomllib`. `caller_instructions` fills in exactly this template. Leave out the facts block when `facts` is empty, and leave out individual empty facts. Write one behaviour line per behaviour, or the line "Behave like a normal, cooperative person." when there are none.
+- [x] **Step 4: Implement `arena/personas.py`** using `tomllib`. `caller_instructions` fills in exactly this template. Leave out the facts block when `facts` is empty, and leave out individual empty facts. Write one behaviour line per behaviour, or the line "Behave like a normal, cooperative person." when there are none.
 
 ```text
 You are {name}, a real person in Coimbatore receiving a phone call. You are role-playing for a voice-agent test. Stay in character for the whole call.
@@ -213,8 +213,8 @@ Rules:
 - `off_topic`: "Ask about home-loan interest rates, vastu, and nearby schools before answering any of their questions."
 - `wrong_person`: "You never filled in any enquiry form. Say so clearly when the agent mentions an enquiry."
 
-- [ ] **Step 5: Run the tests**: `uv run pytest -q`. Expected: all pass.
-- [ ] **Step 6: Commit**: `git commit -am "feat: persona seeds and caller instructions"` (use `git add -A` first so the new files are included)
+- [x] **Step 5: Run the tests**: `uv run pytest -q`. Expected: all pass.
+- [x] **Step 6: Commit**: `git commit -am "feat: persona seeds and caller instructions"` (use `git add -A` first so the new files are included)
 
 ---
 
