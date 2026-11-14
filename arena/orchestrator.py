@@ -15,6 +15,7 @@ from arena.transcript import build_transcript
 
 POLL_SECONDS = 0.5
 GRACE_SECONDS = 10.0
+JOIN_SECONDS = 30.0
 
 
 def new_run_id(now: datetime | None = None, suffix: str | None = None) -> str:
@@ -54,9 +55,14 @@ def finalize_call(call_dir: Path, call_id: str, started_at: float, ended_at: flo
     write_json(meta_path, meta)
 
 
-def _both_closed(call_dir: Path) -> bool:
-    return all(any(e["type"] == "session_closed" for e in read_events(call_dir / f"events.{side}.jsonl"))
+def _sides_with(call_dir: Path, event_type: str) -> int:
+    return sum(any(e["type"] == event_type for e in read_events(call_dir / f"events.{side}.jsonl"))
                for side in ("target", "caller"))
+
+
+def call_finished(call_dir: Path) -> bool:
+    # Either side closing ends the call: if one session dies on an error, the other would wait in silence.
+    return _sides_with(call_dir, "session_closed") > 0
 
 
 async def run_call(settings: Settings, persona: Persona, run_dir: Path, index: int = 0) -> Path:
@@ -74,14 +80,20 @@ async def run_call(settings: Settings, persona: Persona, run_dir: Path, index: i
     try:
         await lk.room.create_room(api.CreateRoomRequest(name=room))
         await lk.agent_dispatch.create_dispatch(api.CreateAgentDispatchRequest(
-            agent_name="vaani-target", room=room, metadata=json.dumps({"call_dir": str(call_dir)})))
+            agent_name="vaani-target", room=room,
+            metadata=json.dumps({"call_dir": str(call_dir)}, ensure_ascii=False)))
         await lk.agent_dispatch.create_dispatch(api.CreateAgentDispatchRequest(
             agent_name="vaani-caller", room=room,
             metadata=json.dumps({"call_dir": str(call_dir), "persona": persona.to_dict()}, ensure_ascii=False)))
         deadline = started_at + persona.max_seconds
-        while not _both_closed(call_dir):
-            if time.time() >= deadline:
+        join_deadline = started_at + JOIN_SECONDS
+        while not call_finished(call_dir):
+            now = time.time()
+            if now >= deadline:
                 timed_out = True
+                break
+            if now >= join_deadline and _sides_with(call_dir, "session_started") < 2:
+                error = f"agents did not join within {JOIN_SECONDS:.0f} s (are both workers running?)"
                 break
             await asyncio.sleep(POLL_SECONDS)
     except Exception as e:  # noqa: BLE001 - recorded in meta.json so a broken call still gets finalized
@@ -90,14 +102,14 @@ async def run_call(settings: Settings, persona: Persona, run_dir: Path, index: i
         ended_at = time.time()
         try:
             await lk.room.delete_room(api.DeleteRoomRequest(room=room))
-        except api.TwirpError as e:
-            if e.code != api.TwirpErrorCode.NOT_FOUND:
+        except Exception as e:  # noqa: BLE001 - a failed delete must not skip finalize_call
+            if not (isinstance(e, api.TwirpError) and e.code == api.TwirpErrorCode.NOT_FOUND):
                 error = error or f"delete_room failed: {e}"
         await lk.aclose()
 
     # Deleting the room is what closes the sessions after a timeout, so the grace wait comes after it.
     grace_deadline = time.time() + GRACE_SECONDS
-    while not _both_closed(call_dir) and time.time() < grace_deadline:
+    while _sides_with(call_dir, "session_closed") < 2 and time.time() < grace_deadline:
         await asyncio.sleep(POLL_SECONDS)
 
     finalize_call(call_dir, call_id, started_at, ended_at, timed_out, error)

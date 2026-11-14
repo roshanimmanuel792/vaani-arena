@@ -1,3 +1,4 @@
+from dotenv import load_dotenv
 from livekit.agents import AgentServer, AgentSession, JobContext, cli, room_io
 from livekit.plugins import google
 
@@ -9,6 +10,7 @@ from arena.agent_base import (
 from arena.config import load_settings
 from arena.events import EventLog, attach_session_logging
 
+load_dotenv()  # AgentServer() reads LIVEKIT_* from os.environ when it is created
 server = AgentServer()
 
 

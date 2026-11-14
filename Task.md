@@ -60,3 +60,26 @@ Each entry records what was built, how it was verified, and any decision that de
 - Decision: `infer_end_reason` picks the earliest `end_call` across both sides, so a caller hangup that happens before the agent's counts as `hangup_caller` (extra test `test_infer_end_reason_caller_hangup_first`).
 - Decision: the live test writes into `runs/live-<run_id>/` instead of a pytest temp dir, so you can read the transcript afterwards, as Step 5 asks.
 - Decision: the CLI forces UTF-8 stdout (Windows redirects default to cp1252) and reports an unknown persona ID with the list of known IDs instead of a traceback. `target_prompt_sha` in `run.json` is the full SHA-256 hex.
+
+## Final review and fix pass (done)
+
+A fresh-context reviewer read the whole range `0066898..HEAD` against the spec, the architecture doc and the plan's Review Focus. Its findings, and what was done about each:
+
+- **Critical, fixed:** the workers never loaded `.env`. `AgentServer()` reads `LIVEKIT_URL` from `os.environ` when it is created, so `... target_agent dev` would have failed with `ws_url is required`. Both worker modules now call `load_dotenv()` before `AgentServer()`. Test: `tests/test_workers.py` (failed, then passed).
+- **Important, fixed:** if one session died on an error (for example a Gemini rate limit), the orchestrator waited for both `session_closed` events, so the call ran to `max_seconds` and was labelled `timeout`. It now ends the call as soon as either side closes; with no `end_call`, that is recorded as `error`. It also records an `error` if the two agents haven't both started within 30 seconds (usually a worker that isn't running) instead of waiting out the full timeout. Tests: `test_call_finished_when_either_side_closes`, `test_run_call_reports_workers_that_never_join`.
+- **Fixed (graded up from minor):** a line cut in the middle of a Tamil or Hindi character made `read_events` raise `UnicodeDecodeError`, which could stop `transcript.json` being written. It now decodes with `errors="replace"`, so the cut line is skipped like any other malformed line. Test: `test_read_events_skips_line_cut_inside_a_tamil_character`.
+- **Fixed (graded up from minor):** a network error while deleting the room escaped the `finally` block, skipped `finalize_call`, and left `meta.json` at `status: "started"`. Any delete failure other than "not found" is now recorded as the call's error, and the call is still finalized. Test: `test_run_call_finalizes_even_if_room_delete_fails`.
+- **Fixed:** the target's dispatch metadata `json.dumps` call was missing `ensure_ascii=False`, which the plan's global constraints require.
+- **Deferred (minor):** a misspelt or missing key in `personas.toml` raises a `TypeError` instead of a `ValueError` that names the persona.
+- **Deferred (minor):** the live test's `runs/live-<id>/` folder has no `run.json`.
+
+Suite after the fix pass: `uv run pytest -q` gives 36 passed, 1 skipped (live); `uv run ruff check .` is clean.
+
+## What's left for you (needs real keys)
+
+1. Copy `.env.example` to `.env` and fill in `LIVEKIT_URL`, `LIVEKIT_API_KEY`, `LIVEKIT_API_SECRET` and `GOOGLE_API_KEY`.
+2. Task 5 Step 3: `uv run python -m arena.target_agent console`, then talk to Kavya yourself.
+3. Task 6 Step 2: `$env:ARENA_PERSONA="p02_english_price_pusher"; uv run python -m arena.caller_agent console`, then play Kavya yourself.
+4. Task 7 Step 5: run both workers with `dev` in two terminals, then `$env:RUN_LIVE="1"; uv run pytest -m live -q -s`.
+5. Task 7 Step 6: `uv run python -m arena.cli call --persona p05_interrupter` (then `p08_injector`, `p10_opt_out`), and write what went wrong into `docs/plans/m1-notes.md`.
+6. M1 exit checklist: push the repo to GitHub (public) once the live checks pass.

@@ -23,7 +23,8 @@ def read_events(path: Path) -> list[dict]:
     if not Path(path).exists():
         return []
     events = []
-    for line in Path(path).read_text(encoding="utf-8").splitlines():
+    # errors="replace": a line cut mid-character must fail JSON parsing, not crash the whole read.
+    for line in Path(path).read_text(encoding="utf-8", errors="replace").splitlines():
         try:
             event = json.loads(line)
         except json.JSONDecodeError:

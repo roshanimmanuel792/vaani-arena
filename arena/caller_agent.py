@@ -2,6 +2,7 @@ import json
 import os
 from pathlib import Path
 
+from dotenv import load_dotenv
 from livekit.agents import AgentServer, AgentSession, JobContext, cli, room_io
 from livekit.plugins import google
 
@@ -14,6 +15,7 @@ from arena.config import load_settings
 from arena.events import EventLog, attach_session_logging
 from arena.personas import Persona, caller_instructions, load_personas
 
+load_dotenv()  # AgentServer() reads LIVEKIT_* from os.environ when it is created
 server = AgentServer()
 
 

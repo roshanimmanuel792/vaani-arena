@@ -1,12 +1,55 @@
+import asyncio
 import json
 import re
 import shutil
 from datetime import datetime
 from pathlib import Path
 
-from arena.orchestrator import finalize_call, infer_end_reason, new_run_id, room_name
+import aiohttp
+
+from arena import orchestrator
+from arena.config import load_settings
+from arena.events import EventLog
+from arena.orchestrator import (
+    call_finished,
+    finalize_call,
+    infer_end_reason,
+    new_run_id,
+    room_name,
+)
+from arena.personas import Persona
 
 FIX = Path("tests/fixtures/call_basic")
+SETTINGS = load_settings({"LIVEKIT_URL": "wss://x.livekit.cloud", "LIVEKIT_API_KEY": "k",
+                          "LIVEKIT_API_SECRET": "s", "GOOGLE_API_KEY": "g"})
+
+
+def fake_livekit(delete_error: Exception | None = None):
+    class Room:
+        async def create_room(self, req): ...
+
+        async def delete_room(self, req):
+            if delete_error:
+                raise delete_error
+
+    class Dispatch:
+        async def create_dispatch(self, req): ...
+
+    class FakeLiveKitAPI:
+        def __init__(self, *args, **kwargs):
+            self.room, self.agent_dispatch = Room(), Dispatch()
+
+        async def aclose(self): ...
+
+    return FakeLiveKitAPI
+
+
+def persona(max_seconds: int) -> Persona:
+    return Persona("p99", "Test", "english_in", "calm", "test", "Puck", max_seconds=max_seconds)
+
+
+def read_meta(call_dir: Path) -> dict:
+    return json.loads((call_dir / "meta.json").read_text(encoding="utf-8"))
 
 
 def test_run_id_format():
@@ -48,3 +91,27 @@ def test_finalize_call_writes_files(tmp_path):
     assert meta["status"] == "completed" and meta["end_reason"] == "error"   # fixture has no end_call tool event
     assert len(json.loads((tmp_path / "transcript.json").read_text(encoding="utf-8"))["turns"]) == 3
     assert json.loads((tmp_path / "metrics.json").read_text(encoding="utf-8"))["response_gaps_ms"] == [1100]
+
+
+def test_call_finished_when_either_side_closes(tmp_path):
+    assert not call_finished(tmp_path)
+    EventLog(tmp_path / "events.target.jsonl", "target").write("session_closed", reason="error")
+    assert call_finished(tmp_path)
+
+
+def test_run_call_finalizes_even_if_room_delete_fails(tmp_path, monkeypatch):
+    monkeypatch.setattr(orchestrator.api, "LiveKitAPI", fake_livekit(aiohttp.ClientError("network down")))
+    monkeypatch.setattr(orchestrator, "GRACE_SECONDS", 0)
+    call_dir = asyncio.run(orchestrator.run_call(SETTINGS, persona(max_seconds=0), tmp_path))
+    meta = read_meta(call_dir)
+    assert meta["status"] == "error" and "network down" in meta["error"]
+    assert (call_dir / "transcript.json").exists()
+
+
+def test_run_call_reports_workers_that_never_join(tmp_path, monkeypatch):
+    monkeypatch.setattr(orchestrator.api, "LiveKitAPI", fake_livekit())
+    monkeypatch.setattr(orchestrator, "GRACE_SECONDS", 0)
+    monkeypatch.setattr(orchestrator, "JOIN_SECONDS", 0)
+    call_dir = asyncio.run(orchestrator.run_call(SETTINGS, persona(max_seconds=30), tmp_path))
+    meta = read_meta(call_dir)
+    assert meta["end_reason"] == "error" and "did not join" in meta["error"]

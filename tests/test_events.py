@@ -14,5 +14,13 @@ def test_read_events_skips_malformed_line(tmp_path):
     assert [e["type"] for e in read_events(p)] == ["session_started"]
 
 
+def test_read_events_skips_line_cut_inside_a_tamil_character(tmp_path):
+    p = tmp_path / "e.jsonl"
+    good = b'{"t": 1.0, "side": "caller", "type": "session_started"}\n'
+    torn = '{"t": 2.0, "side": "caller", "type": "message", "text": "வணக்கம்'.encode()[:-1]
+    p.write_bytes(good + torn)
+    assert [e["type"] for e in read_events(p)] == ["session_started"]
+
+
 def test_read_events_missing_file(tmp_path):
     assert read_events(tmp_path / "nope.jsonl") == []
