@@ -46,3 +46,17 @@ Each entry records what was built, how it was verified, and any decision that de
 - Verified: ruff clean; `uv run python -m arena.caller_agent --help` lists `console` and `dev`.
 - **Pending (needs `.env` and a microphone):** Step 2, the manual check `$env:ARENA_PERSONA="p02_english_price_pusher"; uv run python -m arena.caller_agent console`.
 - Checked: in console mode, `AgentSession.start` uses the local mic and speaker and skips room I/O, so the AGENT-only `participant_kinds` won't block you from playing Kavya in the console.
+
+## Task 7: Orchestrator and CLI (code done, live steps pending)
+
+- Added `arena/orchestrator.py` (`new_run_id`, `room_name`, `infer_end_reason`, `finalize_call`, `run_call`), `arena/cli.py` (`call` subcommand, writes `run.json`, prints the call directory, turns, end reason and metrics), `tests/test_orchestrator.py`, and `tests/test_live_call.py` (marked `live`, skipped unless `RUN_LIVE=1`).
+- Verified: `uv run pytest -q` gives 30 passed, 1 skipped (the live test); ruff clean; `uv run python -m arena.cli call --help` works.
+- **Pending (needs `.env` and both workers running):**
+  - Step 5, the live test: start `uv run python -m arena.target_agent dev` and `uv run python -m arena.caller_agent dev` in two terminals, then `$env:RUN_LIVE="1"; uv run pytest -m live -q -s`.
+  - Step 6: run `p05_interrupter`, `p08_injector` and `p10_opt_out` through `uv run python -m arena.cli call --persona <id>` and write `docs/plans/m1-notes.md`.
+- Decision: `run_call` creates the room explicitly (`create_room`) before dispatching, so it doesn't depend on dispatch auto-creating rooms.
+- Decision: the room is deleted first and the 10-second grace wait for `session_closed` comes after. On a timeout, deleting the room is what closes both sessions, so waiting before deleting would just burn 10 seconds.
+- Decision: any exception during the call is caught, recorded as `error` in `meta.json` (`status: "error"`), and the call is still finalized from its partial logs. A room that is already gone (`NOT_FOUND`) is ignored.
+- Decision: `infer_end_reason` picks the earliest `end_call` across both sides, so a caller hangup that happens before the agent's counts as `hangup_caller` (extra test `test_infer_end_reason_caller_hangup_first`).
+- Decision: the live test writes into `runs/live-<run_id>/` instead of a pytest temp dir, so you can read the transcript afterwards, as Step 5 asks.
+- Decision: the CLI forces UTF-8 stdout (Windows redirects default to cp1252) and reports an unknown persona ID with the list of known IDs instead of a traceback. `target_prompt_sha` in `run.json` is the full SHA-256 hex.

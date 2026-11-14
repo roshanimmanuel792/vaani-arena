@@ -417,7 +417,7 @@ Expected: the caller stays silent until you greet them, then answers in Indian E
 - `run_call` flow: write `meta.json` (`status: "started"`), dispatch `vaani-target` with `{"call_dir": str(call_dir)}`, dispatch `vaani-caller` with `{"call_dir": ..., "persona": persona.to_dict()}`, then poll every 0.5 s until both event logs contain `session_closed` or `persona.max_seconds` passes (then `timed_out = True`). After that, give a 10-second grace period for `session_closed`. In a `finally` block, delete the room and ignore "not found". Then call `finalize_call`.
 - CLI: `uv run python -m arena.cli call --persona <id> [--personas-file personas/personas.toml]` creates `runs/<run_id>/run.json` (ARCHITECTURE §6), runs one call, and prints the call directory, each turn as `[speaker] text`, and the metrics.
 
-- [ ] **Step 1: Write the failing unit tests**
+- [x] **Step 1: Write the failing unit tests**
 
 ```python
 def test_run_id_format():
@@ -447,7 +447,7 @@ def test_finalize_call_writes_files(tmp_path):
     assert json.loads((tmp_path / "metrics.json").read_text(encoding="utf-8"))["response_gaps_ms"] == [1100]
 ```
 
-- [ ] **Step 2: Run them and confirm they fail**, then **Step 3: implement**, then **Step 4: run** `uv run pytest -q`. Expected: all unit tests pass and the live test is skipped.
+- [x] **Step 2: Run them and confirm they fail**, then **Step 3: implement**, then **Step 4: run** `uv run pytest -q`. Expected: all unit tests pass and the live test is skipped.
 
 - [ ] **Step 5: Live test** (`tests/test_live_call.py`, marked `live`, skipped unless `RUN_LIVE=1`):
 
