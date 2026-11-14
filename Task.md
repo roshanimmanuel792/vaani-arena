@@ -18,3 +18,9 @@ Each entry records what was built, how it was verified, and any decision that de
 - Added `personas/personas.toml` with all 12 SPEC §6 seeds (fictional facts; voices from Puck, Charon, Kore, Fenrir, Leda, Orus, Zephyr; none use Aoede) and `arena/personas.py` (`Persona`, `load_personas`, `caller_instructions`, `LANGUAGE_STYLE`, `BEHAVIOUR_LINES`).
 - Verified: `uv run pytest -q` gives 10 passed; ruff clean. Printed the p01 instructions and checked they match the plan's template.
 - Decision: `p09_busy`, `p10_opt_out` and `p12_wrong_person` use `max_seconds = 120`, since those calls should end quickly. `p10_opt_out` has only a `purpose` fact; `p12_wrong_person` has none.
+
+## Task 3: Event log and transcript (done)
+
+- Added `arena/events.py` (`EventLog`, `read_events`), `arena/transcript.py` (`Turn`, `Transcript`, `build_transcript`), the `tests/fixtures/call_basic/` event logs, and their tests.
+- Verified: `uv run pytest -q` gives 18 passed (includes the Tamil/Hindi UTF-8 round trip and the malformed-line case); ruff clean.
+- Decision: `EventLog.write` opens the file in append mode for each write, so every line is flushed and closed immediately. `read_events` also drops lines that parse but are not event objects (no `t` or `type`), so a stray value can't crash the transcript builder.

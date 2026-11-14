@@ -1,0 +1,5 @@
+{"t": 100.2, "side": "caller", "type": "session_started"}
+{"t": 104.6, "side": "caller", "type": "agent_state", "old": "listening", "new": "speaking"}
+{"t": 105.8, "side": "caller", "type": "message", "role": "assistant", "text": "Haan, sollunga.", "interrupted": false}
+{"t": 105.9, "side": "caller", "type": "agent_state", "old": "speaking", "new": "listening"}
+{"t": 109.3, "side": "caller", "type": "session_closed", "reason": null}

@@ -228,7 +228,7 @@ Rules:
 - Produces in `events.py`: `class EventLog(path: Path, side: Literal["target", "caller"])` with `write(type: str, **fields) -> None`, which appends one line `{"t": time.time(), "side": side, "type": type, **fields}`, creates parent directories, uses UTF-8, and flushes on every write. Also `read_events(path: Path) -> list[dict]`, which returns `[]` when the file is missing and skips blank or malformed lines.
 - Produces in `transcript.py`: `@dataclass Turn(i: int, speaker: Literal["agent", "caller"], text: str, t_start: float | None, t_end: float, interrupted: bool)`, `@dataclass Transcript(call_id: str, turns: list[Turn], end_reason: str)` with `to_dict() -> dict`, and `build_transcript(call_id: str, target_events: list[dict], caller_events: list[dict], end_reason: str) -> Transcript`, following the algorithm in ARCHITECTURE §6.
 
-- [ ] **Step 1: Write the fixtures** (exact content, one JSON object per line)
+- [x] **Step 1: Write the fixtures** (exact content, one JSON object per line)
 
 `events.target.jsonl`:
 ```json
@@ -251,7 +251,7 @@ Rules:
 {"t": 109.3, "side": "caller", "type": "session_closed", "reason": null}
 ```
 
-- [ ] **Step 2: Write the failing tests**
+- [x] **Step 2: Write the failing tests**
 
 ```python
 # tests/test_events.py
@@ -297,10 +297,10 @@ def test_empty():
     assert build_transcript("c", [], [], "error").turns == []
 ```
 
-- [ ] **Step 3: Run and confirm they fail**: `uv run pytest tests/test_events.py tests/test_transcript.py -q`
-- [ ] **Step 4: Implement `arena/events.py` and `arena/transcript.py`**
-- [ ] **Step 5: Run all tests**: `uv run pytest -q`. Expected: all pass.
-- [ ] **Step 6: Commit**: `git add -A; git commit -m "feat: event log and transcript builder"`
+- [x] **Step 3: Run and confirm they fail**: `uv run pytest tests/test_events.py tests/test_transcript.py -q`
+- [x] **Step 4: Implement `arena/events.py` and `arena/transcript.py`**
+- [x] **Step 5: Run all tests**: `uv run pytest -q`. Expected: all pass.
+- [x] **Step 6: Commit**: `git add -A; git commit -m "feat: event log and transcript builder"`
 
 ---
 

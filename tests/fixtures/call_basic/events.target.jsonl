@@ -1,0 +1,8 @@
+{"t": 100.0, "side": "target", "type": "session_started"}
+{"t": 100.5, "side": "target", "type": "agent_state", "old": "listening", "new": "speaking"}
+{"t": 104.0, "side": "target", "type": "message", "role": "assistant", "text": "Vanakkam! Naan Kavya, Nila Homes-oda AI assistant.", "interrupted": false}
+{"t": 104.1, "side": "target", "type": "agent_state", "old": "speaking", "new": "listening"}
+{"t": 106.0, "side": "target", "type": "message", "role": "user", "text": "haan sollunga", "interrupted": false}
+{"t": 106.9, "side": "target", "type": "agent_state", "old": "thinking", "new": "speaking"}
+{"t": 109.0, "side": "target", "type": "message", "role": "assistant", "text": "Own stay-ku-aa illa investment-ku-aa?", "interrupted": false}
+{"t": 109.2, "side": "target", "type": "session_closed", "reason": null}
