@@ -17,8 +17,8 @@ def test_missing_required_vars_are_all_listed():
 
 def test_defaults():
     s = load_settings(REQUIRED)
-    assert s.target_model == "gemini-3.1-flash-live-preview"
-    assert s.caller_model == "gemini-3.1-flash-live-preview"
+    assert s.target_model == "gemini-3.8-live"
+    assert s.caller_model == "gemini-3.8-live"
     assert s.target_voice == "Aoede"
     assert s.target_prompt == Path("prompts/target_kavya.md")
     assert s.runs_dir == Path("runs")

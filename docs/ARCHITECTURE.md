@@ -85,9 +85,9 @@ vaani-arena/
 | `LIVEKIT_API_KEY` | yes | – | everything |
 | `LIVEKIT_API_SECRET` | yes | – | everything |
 | `GOOGLE_API_KEY` | yes | – | Gemini Live (both agents) |
-| `TARGET_MODEL` | no | `gemini-3.1-flash-live-preview` | target agent |
+| `TARGET_MODEL` | no | `gemini-3.8-live` | target agent |
 | `TARGET_VOICE` | no | `Aoede` | target agent |
-| `CALLER_MODEL` | no | `gemini-3.1-flash-live-preview` | caller agent |
+| `CALLER_MODEL` | no | `gemini-3.8-live` | caller agent |
 | `TARGET_PROMPT` | no | `prompts/target_kavya.md` | target agent |
 | `RUNS_DIR` | no | `runs` | orchestrator |
 | `USER_AWAY_TIMEOUT` | no | `6.0` | target agent (R10) |
@@ -103,7 +103,7 @@ All timestamps are Unix epoch seconds (float, from `time.time()`). Files are wri
 ```json
 { "run_id": "20261114-153012-a1b2", "created_at": 1763114412.0,
   "target_prompt": "prompts/target_kavya.md", "target_prompt_sha": "3f9c…",
-  "target_model": "gemini-3.1-flash-live-preview", "caller_model": "gemini-3.1-flash-live-preview",
+  "target_model": "gemini-3.8-live", "caller_model": "gemini-3.8-live",
   "persona_ids": ["p01_tanglish_investor"], "concurrency": 2 }
 ```
 

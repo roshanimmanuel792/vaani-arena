@@ -473,6 +473,6 @@ Expected: 1 passed. Read the transcript yourself: is it a believable Tanglish co
 ## M1 exit checklist
 
 - [x] `uv run pytest -q` is green and `uv run ruff check .` is clean
-- [ ] The live test passes
-- [ ] Four personas have been run, and `docs/plans/m1-notes.md` is written
+- [x] The live test passes
+- [x] Four personas have been run, and `docs/plans/m1-notes.md` is written
 - [ ] The repo is pushed to GitHub (public), with no `.env` or `runs/` committed

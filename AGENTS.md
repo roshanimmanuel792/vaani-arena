@@ -18,7 +18,7 @@ Synthetic multilingual callers test a real-time voice agent over LiveKit. Calls 
 | Concern | Choice |
 |---|---|
 | Voice runtime | `livekit-agents[google]~=1.8`: `AgentServer`, `@server.rtc_session(agent_name=...)`, `AgentSession`, `room_io.RoomOptions` |
-| Realtime model | `google.realtime.RealtimeModel(model=settings.target_model, voice=...)`, default model `gemini-3.1-flash-live-preview` |
+| Realtime model | `google.realtime.RealtimeModel(model=settings.target_model, voice=...)`, default model `gemini-3.8-live` |
 | Dispatch | Explicit dispatch: `api.LiveKitAPI().agent_dispatch.create_dispatch(api.CreateAgentDispatchRequest(agent_name=..., room=..., metadata=json))` |
 | Judge / repair LLM | One function, `arena/llm.py::complete_json(prompt, schema)`. Model from `JUDGE_MODEL`. Must be a different, stronger model than the voice agent. |
 | Config | `python-dotenv` plus a frozen dataclass. No pydantic-settings. |

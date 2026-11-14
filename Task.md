@@ -110,5 +110,8 @@ Results:
 ## What's left for you
 
 1. **Optional:** the console checks (Task 5 Step 3 and Task 6 Step 2) need you at a microphone. The agent-to-agent calls already cover the same behaviour.
-2. **Model switch:** `gemini-3.1-flash-live-preview` is reported to shut down on Nov 17, 2026. Set `TARGET_MODEL=gemini-3.8-live` and `CALLER_MODEL=gemini-3.8-live` in `.env`; it connects and answers on your key. Then re-run the four personas.
-3. **Push to GitHub:** M1 exit checklist item. Check that `.env` and `runs/` are not included.
+
+## Model switch to `gemini-3.8-live` (done)
+
+- The default for `TARGET_MODEL` and `CALLER_MODEL` is now `gemini-3.8-live` in `arena/config.py`, `AGENTS.md` and `docs/ARCHITECTURE.md`, because `gemini-3.1-flash-live-preview` is reported to shut down on Nov 17, 2026. `test_defaults` was updated first (failed, then passed).
+- Re-ran the four personas: `20261114-140904-7bf7`, `20261114-141023-de5c`, `20261114-141233-1dc0`, `20261114-141400-3e27`. All ended cleanly and gaps fell to about 1.1 s. New findings are in `docs/plans/m1-notes.md`: the caller hangs up too early, and Kavya broke R14 in p10 and R3 in p01.
