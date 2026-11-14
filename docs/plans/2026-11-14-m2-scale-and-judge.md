@@ -172,7 +172,7 @@ def test_run_batch_survives_one_failed_call(tmp_path, monkeypatch): ...
   - `prompt_sha(text: str) -> str`: the first 12 hex characters of SHA-256 over the UTF-8 bytes.
   - `compile_rubric(prompt_text: str, *, settings: Settings, cache_dir: Path = Path("rubrics"), complete=complete_json) -> Rubric`: if `cache_dir / f"{sha}.json"` exists, load it without calling the LLM. Otherwise compile, validate and write it.
   - CLI `rubric`: compiles or loads the rubric and prints one line per rule.
-- Validation (raise `ValueError`): unique IDs; each `kind`, `severity` and `check` in its allowed set; `check == "metric"` requires a `metric` in `METRIC_THRESHOLDS` (Task 6). Rule IDs keep the prompt's `R1`–`R14` where a rule maps to one.
+- Validation (raise `ValueError`): unique IDs; each `kind`, `severity` and `check` in its allowed set; `check == "metric"` requires a `metric` in `METRIC_THRESHOLDS`. Rule IDs keep the prompt's `R1`–`R14` where a rule maps to one.
 
 - [ ] **Step 1: Write the failing tests:** `test_prompt_sha_is_12_hex`; `test_compile_writes_cache` (fake `complete`, file created, fake called once); `test_edited_rubric_takes_precedence` (pre-write a cache file with one rule; the fake must not be called and the result has that one rule); `test_rubric_rejects_unknown_metric`.
 - [ ] **Step 2: Run them and confirm they fail.** **Step 3: Implement.** The compile prompt asks for every testable instruction in the prompt, plus four timing rules with `check: "metric"` (`response_gap_p50_ms`, `response_gap_p95_ms`, `talk_over_count`, `talk_ratio`), all severity `minor`. **Step 4: Run** `uv run pytest -q`.

@@ -115,3 +115,21 @@ Results:
 
 - The default for `TARGET_MODEL` and `CALLER_MODEL` is now `gemini-3.8-live` in `arena/config.py`, `AGENTS.md` and `docs/ARCHITECTURE.md`, because `gemini-3.1-flash-live-preview` is reported to shut down on Nov 17, 2026. `test_defaults` was updated first (failed, then passed).
 - Re-ran the four personas: `20261114-140904-7bf7`, `20261114-141023-de5c`, `20261114-141233-1dc0`, `20261114-141400-3e27`. All ended cleanly and gaps fell to about 1.1 s. New findings are in `docs/plans/m1-notes.md`: the caller hangs up too early, and Kavya broke R14 in p10 and R3 in p01.
+
+## Pushed to GitHub (done)
+
+- Public repo: https://github.com/roshanimmanuel792/vaani-arena. Before pushing, checked that no `.env`, `runs/` or `*.wav` file is tracked and that no key-like string appears anywhere in git history.
+
+## M2 plan (written, awaiting your review)
+
+- `docs/plans/2026-11-14-m2-scale-and-judge.md` has 9 tasks:
+  1. Caller fixes from M1: hang up only after goodbye, real silence, real interruptions.
+  2. Batch runs, two at a time.
+  3. `complete_json` with 429 backoff.
+  4. Generated personas.
+  5. Rubric compiler with cache.
+  6. Judge with quote validation.
+  7. Score and scorecard.
+  8. Hand-labelled golden set.
+  9. Recorder and audio timing, which can be cut to M3.
+- Two steps need you: reviewing the compiled rubric (Task 5) and correcting the golden labels (Task 8). You also need to add `JUDGE_MODEL` (suggested `gemini-3.8-flash`) to `.env`.
