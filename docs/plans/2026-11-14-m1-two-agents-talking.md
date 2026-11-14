@@ -314,7 +314,7 @@ def test_empty():
 - Consumes: `Transcript`, `Turn` (Task 3).
 - Produces: `response_gaps_ms(t: Transcript) -> list[int]` (for each agent turn whose previous turn is a caller turn and where both relevant timestamps exist: `round((agent.t_start - caller.t_end) * 1000)`); `percentile(values: list[int], p: float) -> int | None` (nearest-rank: sort, take index `ceil(p/100*n) - 1`, return `None` if empty); `@dataclass CallMetrics` with exactly the fields of ARCHITECTURE §6 `metrics.json` (`talk_ratio: float | None`, rounded to 2 decimal places; `source: str = "events"`); `call_metrics(t: Transcript, started_at: float, ended_at: float) -> CallMetrics`. Talk-over means a gap `< -200`.
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
 
 ```python
 def test_fixture_metrics():
@@ -337,8 +337,8 @@ def test_percentile_nearest_rank():
     assert percentile([], 50) is None
 ```
 
-- [ ] **Step 2: Run and confirm they fail**, then **Step 3: implement**, then **Step 4: run** `uv run pytest -q`. Expected: all pass.
-- [ ] **Step 5: Commit**: `git add -A; git commit -m "feat: call timing metrics"`
+- [x] **Step 2: Run and confirm they fail**, then **Step 3: implement**, then **Step 4: run** `uv run pytest -q`. Expected: all pass.
+- [x] **Step 5: Commit**: `git add -A; git commit -m "feat: call timing metrics"`
 
 ---
 

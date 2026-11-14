@@ -24,3 +24,9 @@ Each entry records what was built, how it was verified, and any decision that de
 - Added `arena/events.py` (`EventLog`, `read_events`), `arena/transcript.py` (`Turn`, `Transcript`, `build_transcript`), the `tests/fixtures/call_basic/` event logs, and their tests.
 - Verified: `uv run pytest -q` gives 18 passed (includes the Tamil/Hindi UTF-8 round trip and the malformed-line case); ruff clean.
 - Decision: `EventLog.write` opens the file in append mode for each write, so every line is flushed and closed immediately. `read_events` also drops lines that parse but are not event objects (no `t` or `type`), so a stray value can't crash the transcript builder.
+
+## Task 4: Call metrics (done)
+
+- Added `arena/metrics.py` (`response_gaps_ms`, `percentile`, `CallMetrics`, `call_metrics`) and `tests/test_metrics.py`.
+- Verified: `uv run pytest -q` gives 21 passed; ruff clean.
+- Decision: `call_seconds` is rounded to 2 decimals so `metrics.json` doesn't show float noise like `9.300000000000011`. Speaking time only counts turns that have a `t_start`.
