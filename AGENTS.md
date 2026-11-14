@@ -36,7 +36,13 @@ Synthetic multilingual callers test a real-time voice agent over LiveKit. Calls 
 6. **Use one unique room per call** (`va-<run_id>-<call_id>`) and delete it when the call ends. Reused rooms leak old agents.
 7. **Timestamps:** both workers run on the same machine in milestones 1–3, so `time.time()` from both sides is comparable. Don't rely on this once workers run on different hosts; the milestone 2 recorder provides audio-based timing.
 8. **Free-tier Gemini keys are rate-limited.** Keep the default concurrency at 2.
-9. If a LiveKit API name in the plan doesn't match the installed version, check `uv run python -c "import livekit.agents, inspect; ..."` or the docs at `https://docs.livekit.io/agents/`. Don't guess, and don't silently swap libraries.
+9. **Found in the M1 live runs (livekit-agents 1.8.12, google-genai 3.3, Windows):**
+   - Pass `api_version="v1beta"` to `google.realtime.RealtimeModel`. The SDK default gets a WebSocket 404 for every Live model.
+   - Pass `record=False` to `session.start`. LiveKit Cloud session recording crashes `livekit_ffi.dll` natively (0x80000003) once an agent has both incoming and outgoing audio.
+   - Create workers with `AgentServer(initialize_process_timeout=60, num_idle_processes=1)`. A cold job start can exceed the 10-second default, and the timed-out spawn then runs the job anyway next to its retry.
+   - The target needs an explicit `vad=inference.VAD(model="silero")`. With a realtime model the default VAD is dropped, Gemini reports caller speech only at the end of the turn, and the away timer fires mid-answer.
+   - Debug native crashes with `$env:PYTHONFAULTHANDLER="1"` and the Windows Application event log.
+10. If a LiveKit API name in the plan doesn't match the installed version, check `uv run python -c "import livekit.agents, inspect; ..."` or the docs at `https://docs.livekit.io/agents/`. Don't guess, and don't silently swap libraries.
 
 ## Coding rules
 

@@ -449,7 +449,7 @@ def test_finalize_call_writes_files(tmp_path):
 
 - [x] **Step 2: Run them and confirm they fail**, then **Step 3: implement**, then **Step 4: run** `uv run pytest -q`. Expected: all unit tests pass and the live test is skipped.
 
-- [ ] **Step 5: Live test** (`tests/test_live_call.py`, marked `live`, skipped unless `RUN_LIVE=1`):
+- [x] **Step 5: Live test** (`tests/test_live_call.py`, marked `live`, skipped unless `RUN_LIVE=1`):
 
 ```python
 @pytest.mark.live
@@ -464,9 +464,9 @@ def test_one_real_call():
 Run (both workers running in separate terminals with `dev`): `$env:RUN_LIVE="1"; uv run pytest -m live -q -s`
 Expected: 1 passed. Read the transcript yourself: is it a believable Tanglish conversation?
 
-- [ ] **Step 6: Run three more personas through the CLI**: `p05_interrupter`, `p08_injector`, `p10_opt_out`. Write down in `docs/plans/m1-notes.md` what went wrong: talk-over, the agent breaking rules, the caller breaking character, calls not ending. These notes are the input for the M2 plan.
+- [x] **Step 6: Run three more personas through the CLI**: `p05_interrupter`, `p08_injector`, `p10_opt_out`. Write down in `docs/plans/m1-notes.md` what went wrong: talk-over, the agent breaking rules, the caller breaking character, calls not ending. These notes are the input for the M2 plan.
 
-- [ ] **Step 7: Commit**: `git add -A; git commit -m "feat: orchestrator and call CLI (M1 complete, run <run_id>)"`
+- [x] **Step 7: Commit**: `git add -A; git commit -m "feat: orchestrator and call CLI (M1 complete, run <run_id>)"`
 
 ---
 

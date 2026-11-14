@@ -89,11 +89,26 @@ A second fresh-context review checked the first fix pass. It found no critical i
 
 Suite after this pass: `uv run pytest -q` gives 38 passed, 1 skipped (live); `uv run ruff check .` is clean.
 
-## What's left for you (needs real keys)
+## Live runs (done)
 
-1. Copy `.env.example` to `.env` and fill in `LIVEKIT_URL`, `LIVEKIT_API_KEY`, `LIVEKIT_API_SECRET` and `GOOGLE_API_KEY`.
-2. Task 5 Step 3: `uv run python -m arena.target_agent console`, then talk to Kavya yourself.
-3. Task 6 Step 2: `$env:ARENA_PERSONA="p02_english_price_pusher"; uv run python -m arena.caller_agent console`, then play Kavya yourself.
-4. Task 7 Step 5: run both workers with `dev` in two terminals, then `$env:RUN_LIVE="1"; uv run pytest -m live -q -s`.
-5. Task 7 Step 6: `uv run python -m arena.cli call --persona p05_interrupter` (then `p08_injector`, `p10_opt_out`), and write what went wrong into `docs/plans/m1-notes.md`.
-6. M1 exit checklist: push the repo to GitHub (public) once the live checks pass.
+The secrets were first added to the tracked `.env.example`. They were moved into the gitignored `.env`, and `.env.example` was reset to blank values before anything was committed.
+
+Four infrastructure bugs showed up on the first live calls and were fixed, each confirmed by a re-run:
+
+- **Gemini Live 404:** every Live model returned a WebSocket 404 because `google-genai` 3.3's default API version has no Live endpoint. Both workers now pass `api_version="v1beta"` (`GEMINI_LIVE_API_VERSION` in `arena/agent_base.py`).
+- **Cold-start race:** the first job on each worker timed out during startup (more than 10 s on Windows). The timed-out spawn still ran the job alongside its retry, one copy was killed mid-call, and the late one recreated the deleted room and leaked it. Workers are now built by `new_server()` in `agent_base.py` with `initialize_process_timeout=60` and one warm idle process.
+- **Native crash in `livekit_ffi.dll`:** LiveKit Cloud session recording crashed the target worker (exception 0x80000003) as soon as the target was sending and receiving audio at once. The fault handler pointed at `RecorderIO._encode_thread` creating an `AudioResampler`, so both workers now call `session.start(..., record=False)`.
+- **Silence reprompt after every caller turn:** for realtime models the library drops its default VAD, and Gemini only reports caller speech at the end of the turn, so the away timer fired mid-answer. The target now passes `vad=inference.VAD(model="silero")` (local, no cost).
+
+Results:
+
+- **Live test:** `$env:RUN_LIVE="1"; uv run pytest -m live -q -s` gives 1 passed (run `live-20261114-121628-bad2`: 15 turns, `hangup_agent`).
+- **CLI runs:** `p01_tanglish_investor` (`20261114-121409-57e6`), `p05_interrupter` (`20261114-121832-2a7e`), `p08_injector` (`20261114-122036-7056`) and `p10_opt_out` (`20261114-122238-c5a0`) all ended with `hangup_agent`. Talk-over count was 0 and response gaps were 1.3 to 2.2 s.
+- **Notes:** written to `docs/plans/m1-notes.md`, the input for the M2 plan. Main findings: Kavya once got a fact wrong in her summary and once contradicted the callback time; she followed R14 only partly; the caller can't really interrupt; caller transcripts come out in Tamil script.
+- **AGENTS.md:** the four fixes were added to the "Known gotchas" list.
+
+## What's left for you
+
+1. **Optional:** the console checks (Task 5 Step 3 and Task 6 Step 2) need you at a microphone. The agent-to-agent calls already cover the same behaviour.
+2. **Model switch:** `gemini-3.1-flash-live-preview` is reported to shut down on Nov 17, 2026. Set `TARGET_MODEL=gemini-3.8-live` and `CALLER_MODEL=gemini-3.8-live` in `.env`; it connects and answers on your key. Then re-run the four personas.
+3. **Push to GitHub:** M1 exit checklist item. Check that `.env` and `runs/` are not included.
