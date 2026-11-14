@@ -75,6 +75,20 @@ A fresh-context reviewer read the whole range `0066898..HEAD` against the spec, 
 
 Suite after the fix pass: `uv run pytest -q` gives 36 passed, 1 skipped (live); `uv run ruff check .` is clean.
 
+## Second review and fix pass (done)
+
+A second fresh-context review checked the first fix pass. It found no critical issues and confirmed that ending the call when either side closes is safe in livekit-agents 1.8.12: a session only closes on an unrecoverable error, a job shutdown, or the other participant leaving, and each of those means the call is already over.
+
+- **Important, fixed:** a session that closed without `end_call` was still recorded as `status: "completed"` with `error: null`, so the reason (for example a Gemini rate limit) was lost. `run_call` now sets `error` to something like `target session closed (error) without end_call`. Test: `test_run_call_records_session_that_closed_without_end_call` (failed, then passed).
+- **Important, fixed:** no `run_call`-level test covered a clean timeout. Added `test_run_call_clean_timeout` (`end_reason == "timeout"`, `status == "completed"`).
+- **Fixed:** `tests/test_workers.py` would have passed even with `load_dotenv()` placed after `AgentServer()`, because the module had already been imported once. It now imports the module fresh. Checked by temporarily swapping the order: the test failed, then passed once the order was restored.
+- **Fixed:** the error for agents that never start used to suggest only "are both workers running?". It now also points to a session that failed to start (for example a bad Gemini key) and to the worker logs.
+- **Fixed:** `docs/ARCHITECTURE.md` §2 and the plan's Task 7 `run_call` text now describe the either-side-closes rule and the 30-second start check.
+- **Deferred (minor):** if deleting the room fails after a timeout, the two agents keep talking (and using Gemini quota) until you stop the workers. A retry would help.
+- **Deferred (minor):** Ctrl+C during a call deletes the room but skips `finalize_call`, so `meta.json` stays at `started`.
+
+Suite after this pass: `uv run pytest -q` gives 38 passed, 1 skipped (live); `uv run ruff check .` is clean.
+
 ## What's left for you (needs real keys)
 
 1. Copy `.env.example` to `.env` and fill in `LIVEKIT_URL`, `LIVEKIT_API_KEY`, `LIVEKIT_API_SECRET` and `GOOGLE_API_KEY`.

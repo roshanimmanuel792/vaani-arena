@@ -65,6 +65,14 @@ def call_finished(call_dir: Path) -> bool:
     return _sides_with(call_dir, "session_closed") > 0
 
 
+def unexpected_close(target_events: list[dict], caller_events: list[dict]) -> str | None:
+    events = sorted(target_events + caller_events, key=lambda e: e["t"])
+    if any(e["type"] == "tool" and e.get("name") == "end_call" for e in events):
+        return None
+    closed = next((e for e in events if e["type"] == "session_closed"), None)
+    return f"{closed['side']} session closed ({closed.get('reason')}) without end_call" if closed else None
+
+
 async def run_call(settings: Settings, persona: Persona, run_dir: Path, index: int = 0) -> Path:
     call_id = f"{persona.id}-{index:02d}"
     call_dir = (run_dir / call_id).resolve()
@@ -93,9 +101,13 @@ async def run_call(settings: Settings, persona: Persona, run_dir: Path, index: i
                 timed_out = True
                 break
             if now >= join_deadline and _sides_with(call_dir, "session_started") < 2:
-                error = f"agents did not join within {JOIN_SECONDS:.0f} s (are both workers running?)"
+                error = (f"agents did not start within {JOIN_SECONDS:.0f} s (worker not running or "
+                         "session failed to start; check the worker logs)")
                 break
             await asyncio.sleep(POLL_SECONDS)
+        if not timed_out and error is None:
+            error = unexpected_close(read_events(call_dir / "events.target.jsonl"),
+                                     read_events(call_dir / "events.caller.jsonl"))
     except Exception as e:  # noqa: BLE001 - recorded in meta.json so a broken call still gets finalized
         error = f"{type(e).__name__}: {e}"
     finally:

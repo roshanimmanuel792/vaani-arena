@@ -108,10 +108,30 @@ def test_run_call_finalizes_even_if_room_delete_fails(tmp_path, monkeypatch):
     assert (call_dir / "transcript.json").exists()
 
 
+def test_run_call_clean_timeout(tmp_path, monkeypatch):
+    monkeypatch.setattr(orchestrator.api, "LiveKitAPI", fake_livekit())
+    monkeypatch.setattr(orchestrator, "GRACE_SECONDS", 0)
+    meta = read_meta(asyncio.run(orchestrator.run_call(SETTINGS, persona(max_seconds=0), tmp_path)))
+    assert meta["end_reason"] == "timeout" and meta["status"] == "completed" and meta["error"] is None
+
+
+def test_run_call_records_session_that_closed_without_end_call(tmp_path, monkeypatch):
+    monkeypatch.setattr(orchestrator.api, "LiveKitAPI", fake_livekit())
+    monkeypatch.setattr(orchestrator, "GRACE_SECONDS", 0)
+    call_dir = tmp_path / "p99-00"
+    target, caller = EventLog(call_dir / "events.target.jsonl", "target"), EventLog(call_dir / "events.caller.jsonl", "caller")
+    target.write("session_started")
+    caller.write("session_started")
+    target.write("session_closed", reason="error")
+    meta = read_meta(asyncio.run(orchestrator.run_call(SETTINGS, persona(max_seconds=30), tmp_path)))
+    assert meta["status"] == "error" and meta["end_reason"] == "error"
+    assert "target session closed (error)" in meta["error"]
+
+
 def test_run_call_reports_workers_that_never_join(tmp_path, monkeypatch):
     monkeypatch.setattr(orchestrator.api, "LiveKitAPI", fake_livekit())
     monkeypatch.setattr(orchestrator, "GRACE_SECONDS", 0)
     monkeypatch.setattr(orchestrator, "JOIN_SECONDS", 0)
     call_dir = asyncio.run(orchestrator.run_call(SETTINGS, persona(max_seconds=30), tmp_path))
     meta = read_meta(call_dir)
-    assert meta["end_reason"] == "error" and "did not join" in meta["error"]
+    assert meta["end_reason"] == "error" and "did not start" in meta["error"]

@@ -33,9 +33,9 @@
 4. Both agents join the room. The target links to the caller (an AGENT participant) and the caller links to the target (also AGENT, the only kind it accepts).
 5. The target calls `generate_reply()` to give its R1 greeting. The caller has been told to wait for the greeting.
 6. They converse. Each side appends events to its own `events.<side>.jsonl`.
-7. The call ends when either side calls the `end_call` tool (which deletes the room), when `max_seconds` passes (the orchestrator deletes the room), or on an error.
+7. The call ends when either side calls the `end_call` tool (which deletes the room), when `max_seconds` passes, when either session closes (a session that closes without `end_call` is recorded as an error), or when the two agents haven't both started within 30 seconds (recorded as an error). In every case the orchestrator then deletes the room.
 8. Each session's `close` handler writes `{"type": "session_closed"}`.
-9. The orchestrator waits until both `session_closed` events exist (or a 10-second grace period passes), then writes `transcript.json` and `metrics.json` and updates `meta.json`.
+9. After deleting the room, the orchestrator waits until both `session_closed` events exist (or a 10-second grace period passes), then writes `transcript.json` and `metrics.json` and updates `meta.json`.
 
 ## 3. Module map
 
