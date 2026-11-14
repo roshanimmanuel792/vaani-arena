@@ -475,4 +475,4 @@ Expected: 1 passed. Read the transcript yourself: is it a believable Tanglish co
 - [x] `uv run pytest -q` is green and `uv run ruff check .` is clean
 - [x] The live test passes
 - [x] Four personas have been run, and `docs/plans/m1-notes.md` is written
-- [ ] The repo is pushed to GitHub (public), with no `.env` or `runs/` committed
+- [x] The repo is pushed to GitHub (public), with no `.env` or `runs/` committed
