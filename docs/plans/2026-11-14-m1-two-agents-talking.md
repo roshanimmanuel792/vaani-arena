@@ -353,9 +353,9 @@ def test_percentile_nearest_rank():
 - Produces: `attach_session_logging(session: AgentSession, log: EventLog) -> None`, which subscribes to `agent_state_changed` → `agent_state{old,new}`, `user_state_changed` → `user_state{old,new}`, `conversation_item_added` → `message{role, text, interrupted}` (use `ev.item.role`, `ev.item.text_content`, `ev.item.interrupted`), and `close` → `session_closed{reason}`. Also `class ArenaAgent(Agent)` with `__init__(self, instructions: str, log: EventLog)` and a `@function_tool async def end_call(self, context: RunContext) -> None` that logs `tool{name: "end_call", args: {}}`, awaits `context.wait_for_playout()`, then deletes the room (`get_job_context().delete_room()`, or `api.room.delete_room(api.DeleteRoomRequest(room=...))` if the installed version lacks it). Also `call_dir_from_metadata(metadata: str, side: str, runs_dir: Path) -> Path`, which returns `Path(meta["call_dir"])` when present, otherwise `runs_dir / "manual" / <YYYYMMDD-HHMMSS>` (used for console testing).
 - **Verify each LiveKit attribute name above against the installed version** (`uv run python -c "from livekit.agents import RunContext; help(RunContext)"`). If a name differs, use the installed one and update this plan.
 
-- [ ] **Step 1: Unit test for `call_dir_from_metadata`** (`tests/test_agent_base.py`): metadata `'{"call_dir": "C:/x/y"}'` gives `Path("C:/x/y")`; metadata `""` gives a path under `runs/manual/`. Run it, confirm it fails, implement, then run it again and confirm it passes.
+- [x] **Step 1: Unit test for `call_dir_from_metadata`** (`tests/test_agent_base.py`): metadata `'{"call_dir": "C:/x/y"}'` gives `Path("C:/x/y")`; metadata `""` gives a path under `runs/manual/`. Run it, confirm it fails, implement, then run it again and confirm it passes.
 
-- [ ] **Step 2: Implement `arena/target_agent.py`**
+- [x] **Step 2: Implement `arena/target_agent.py`**
 
 ```python
 server = AgentServer()
@@ -382,7 +382,7 @@ if __name__ == "__main__":
 Run: `uv run python -m arena.target_agent console`
 Expected: Kavya greets you in Tanglish, says she's an AI assistant from Nila Homes (R1), and asks whether it's a good time (R2). Ask her the price. She must not give a number (R7). Say goodbye; she should call `end_call`. A `runs/manual/<ts>/events.target.jsonl` file exists with `agent_state`, `message`, and `tool` lines.
 
-- [ ] **Step 4: Commit**: `git add -A; git commit -m "feat: Kavya target agent worker"`
+- [x] **Step 4: Commit**: `git add -A; git commit -m "feat: Kavya target agent worker"`
 
 ---
 
