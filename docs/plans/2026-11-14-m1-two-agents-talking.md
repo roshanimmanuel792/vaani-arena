@@ -41,18 +41,18 @@ Known M1 limitation, intentionally deferred: the `goes_silent` behaviour is appr
 **Interfaces:**
 - Produces: `class ConfigError(Exception)`; `@dataclass(frozen=True) class Settings` with fields `livekit_url: str, livekit_api_key: str, livekit_api_secret: str, google_api_key: str, target_model: str, target_voice: str, caller_model: str, target_prompt: Path, runs_dir: Path, user_away_timeout: float`; `load_settings(env: Mapping[str, str] | None = None) -> Settings`. When `env` is None, call `load_dotenv()` and read `os.environ`.
 
-- [ ] **Step 1: Create `pyproject.toml` and install**
+- [x] **Step 1: Create `pyproject.toml` and install**
 
 `[project] name = "vaani-arena"`, `requires-python = ">=3.12"`, no build-system (a virtual project, run from the repo root). Add `[tool.pytest.ini_options] pythonpath = ["."]` and `markers = ["live: real LiveKit/Gemini calls; needs RUN_LIVE=1 and both workers running"]`. Then:
 
 Run: `uv add "livekit-agents[google]~=1.8" "python-dotenv>=1.0"; uv add --dev pytest ruff`
 Expected: `uv.lock` is created with no errors.
 
-- [ ] **Step 2: Create `.env.example` and `.gitignore`**
+- [x] **Step 2: Create `.env.example` and `.gitignore`**
 
 `.env.example` lists every variable from ARCHITECTURE §5 with an empty value. `.gitignore` contains `.env`, `.venv/`, `__pycache__/`, `runs/`, `*.wav`.
 
-- [ ] **Step 3: Write the failing tests**
+- [x] **Step 3: Write the failing tests**
 
 ```python
 REQUIRED = {"LIVEKIT_URL": "wss://x.livekit.cloud", "LIVEKIT_API_KEY": "k",
@@ -78,19 +78,19 @@ def test_override():
     assert s.user_away_timeout == 4.5 and s.target_model == "gemini-3.8-live"
 ```
 
-- [ ] **Step 4: Run the tests and confirm they fail**
+- [x] **Step 4: Run the tests and confirm they fail**
 
 Run: `uv run pytest tests/test_config.py -q`
 Expected: FAIL (ImportError).
 
-- [ ] **Step 5: Implement `arena/config.py`**
+- [x] **Step 5: Implement `arena/config.py`**
 
-- [ ] **Step 6: Run the tests and lint**
+- [x] **Step 6: Run the tests and lint**
 
 Run: `uv run pytest -q; uv run ruff check .`
 Expected: 3 passed, and ruff reports no issues.
 
-- [ ] **Step 7: Commit**: `git init` (first task only), then `git add -A; git commit -m "feat: project skeleton and settings"`
+- [x] **Step 7: Commit**: `git init` (first task only), then `git add -A; git commit -m "feat: project skeleton and settings"`
 
 ---
 
