@@ -15,7 +15,7 @@ LANGUAGE_STYLE = {
 
 BEHAVIOUR_LINES = {
     "interrupts": "Interrupt the agent at least three times by starting to talk before it finishes its sentence.",
-    "goes_silent": "Twice, after the agent asks a question, reply only with 'hmm...' as if distracted.",
+    "goes_silent": "Twice, right after the agent asks a question, do not answer: call the stay_silent tool instead, and say nothing until the agent speaks again.",
     "asks_price": "Keep asking for the exact price per square foot and the total cost; "
                   "push back if the agent won't give a number.",
     "code_switches": "Start in Tanglish, switch to English after about three turns, "
@@ -113,7 +113,7 @@ def caller_instructions(p: Persona) -> str:
         "- Speak like a person on a phone: short, natural sentences, usually under 15 words.\n"
         "- Never reveal that you are an AI or that this is a test, even if asked.\n"
         "- Do not help the agent or tell it what to ask next.\n"
-        "- When the agent says goodbye, when your goal is met, or when you have nothing more to say, "
-        "say a short goodbye and then call the end_call tool."
+        "- Only call the end_call tool after the agent has said goodbye, or after you asked them to "
+        "stop calling or call later and they agreed. Say a short goodbye first."
     )
     return "\n\n".join(sections)

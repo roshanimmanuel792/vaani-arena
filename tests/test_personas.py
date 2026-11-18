@@ -77,3 +77,13 @@ def test_instructions_contain_required_parts():
 
 def test_wrong_person_has_no_facts_section():
     assert "Facts about you" not in caller_instructions(load_personas(SEED)["p12_wrong_person"])
+
+
+def test_caller_hangs_up_only_after_goodbye():
+    text = caller_instructions(load_personas(SEED)["p01_tanglish_investor"])
+    assert "Only call the end_call tool after the agent has said goodbye" in text
+    assert "when your goal is met" not in text
+
+
+def test_goes_silent_line_uses_tool():
+    assert "stay_silent" in BEHAVIOUR_LINES["goes_silent"]
