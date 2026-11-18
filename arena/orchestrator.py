@@ -126,3 +126,31 @@ async def run_call(settings: Settings, persona: Persona, run_dir: Path, index: i
 
     finalize_call(call_dir, call_id, started_at, ended_at, timed_out, error)
     return call_dir
+
+
+def pick_personas(pool: list[Persona], n: int) -> list[tuple[Persona, int]]:
+    picks, counts = [], {}
+    for i in range(n):
+        p = pool[i % len(pool)]
+        idx = counts.get(p.id, 0)
+        counts[p.id] = idx + 1
+        picks.append((p, idx))
+    return picks
+
+
+async def run_batch(settings: Settings, picks: list[tuple[Persona, int]], run_dir: Path,
+                    concurrency: int = 2) -> list[Path]:
+    sem = asyncio.Semaphore(concurrency)
+
+    async def one(persona: Persona, index: int):
+        async with sem:
+            return await run_call(settings, persona, run_dir, index)
+
+    results = await asyncio.gather(*(one(p, i) for p, i in picks), return_exceptions=True)
+    paths = []
+    for r in results:
+        if isinstance(r, Exception):
+            print(f"batch call failed: {type(r).__name__}: {r}")
+        else:
+            paths.append(r)
+    return paths

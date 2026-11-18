@@ -7,10 +7,34 @@ import time
 from pathlib import Path
 
 from arena.config import load_settings
-from arena.orchestrator import new_run_id, run_call, write_json
+from arena.orchestrator import (
+    new_run_id,
+    pick_personas,
+    run_batch,
+    run_call,
+    write_json,
+)
 from arena.personas import load_personas
 
 DEFAULT_CONCURRENCY = 2
+
+
+def _write_run_json(run_dir: Path, run_id: str, settings, persona_ids: list[str], concurrency: int) -> None:
+    write_json(run_dir / "run.json", {
+        "run_id": run_id, "created_at": time.time(),
+        "target_prompt": settings.target_prompt.as_posix(),
+        "target_prompt_sha": hashlib.sha256(settings.target_prompt.read_bytes()).hexdigest(),
+        "target_model": settings.target_model, "caller_model": settings.caller_model,
+        "persona_ids": persona_ids, "concurrency": concurrency})
+
+
+def _print_call(call_dir: Path) -> None:
+    print(f"Call directory: {call_dir}")
+    transcript = json.loads((call_dir / "transcript.json").read_text(encoding="utf-8"))
+    for turn in transcript["turns"]:
+        print(f"[{turn['speaker']}] {turn['text']}")
+    print(f"End reason: {transcript['end_reason']}")
+    print(json.dumps(json.loads((call_dir / "metrics.json").read_text(encoding="utf-8")), indent=2))
 
 
 def cmd_call(args: argparse.Namespace) -> None:
@@ -22,20 +46,23 @@ def cmd_call(args: argparse.Namespace) -> None:
     run_id = new_run_id()
     run_dir = settings.runs_dir / run_id
     run_dir.mkdir(parents=True, exist_ok=True)
-    write_json(run_dir / "run.json", {
-        "run_id": run_id, "created_at": time.time(),
-        "target_prompt": settings.target_prompt.as_posix(),
-        "target_prompt_sha": hashlib.sha256(settings.target_prompt.read_bytes()).hexdigest(),
-        "target_model": settings.target_model, "caller_model": settings.caller_model,
-        "persona_ids": [persona.id], "concurrency": DEFAULT_CONCURRENCY})
+    _write_run_json(run_dir, run_id, settings, [persona.id], DEFAULT_CONCURRENCY)
+    _print_call(asyncio.run(run_call(settings, persona, run_dir)))
 
-    call_dir = asyncio.run(run_call(settings, persona, run_dir))
-    print(f"Call directory: {call_dir}")
-    transcript = json.loads((call_dir / "transcript.json").read_text(encoding="utf-8"))
-    for turn in transcript["turns"]:
-        print(f"[{turn['speaker']}] {turn['text']}")
-    print(f"End reason: {transcript['end_reason']}")
-    print(json.dumps(json.loads((call_dir / "metrics.json").read_text(encoding="utf-8")), indent=2))
+
+def cmd_run(args: argparse.Namespace) -> None:
+    settings = load_settings()
+    pool = list(load_personas(Path(args.personas_file)).values())
+    picks = pick_personas(pool, args.n)
+    run_id = new_run_id()
+    run_dir = settings.runs_dir / run_id
+    run_dir.mkdir(parents=True, exist_ok=True)
+    _write_run_json(run_dir, run_id, settings, [p.id for p, _ in picks], args.concurrency)
+    paths = asyncio.run(run_batch(settings, picks, run_dir, concurrency=args.concurrency))
+    print(f"Run directory: {run_dir} ({len(paths)}/{args.n} calls ok)")
+    for call_dir in paths:
+        meta = json.loads((call_dir / "meta.json").read_text(encoding="utf-8"))
+        print(f"{meta['call_id']}: {meta.get('end_reason')} status={meta.get('status')}")
 
 
 def main(argv: list[str] | None = None) -> None:
@@ -46,6 +73,11 @@ def main(argv: list[str] | None = None) -> None:
     call.add_argument("--persona", required=True)
     call.add_argument("--personas-file", default="personas/personas.toml")
     call.set_defaults(func=cmd_call)
+    run = sub.add_parser("run", help="run N synthetic calls (two at a time by default)")
+    run.add_argument("--n", type=int, required=True)
+    run.add_argument("--concurrency", type=int, default=DEFAULT_CONCURRENCY)
+    run.add_argument("--personas-file", default="personas/personas.toml")
+    run.set_defaults(func=cmd_run)
     args = parser.parse_args(argv)
     args.func(args)
 

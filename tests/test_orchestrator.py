@@ -1,4 +1,5 @@
 import asyncio
+import dataclasses
 import json
 import re
 import shutil
@@ -15,6 +16,7 @@ from arena.orchestrator import (
     finalize_call,
     infer_end_reason,
     new_run_id,
+    pick_personas,
     room_name,
 )
 from arena.personas import Persona
@@ -135,3 +137,42 @@ def test_run_call_reports_workers_that_never_join(tmp_path, monkeypatch):
     call_dir = asyncio.run(orchestrator.run_call(SETTINGS, persona(max_seconds=30), tmp_path))
     meta = read_meta(call_dir)
     assert meta["end_reason"] == "error" and "did not start" in meta["error"]
+
+
+def test_pick_personas_cycles_with_indexes():
+    a, b = persona(1), dataclasses.replace(persona(1), id="p98")
+    assert [(p.id, i) for p, i in pick_personas([a, b], 5)] == \
+        [("p99", 0), ("p98", 0), ("p99", 1), ("p98", 1), ("p99", 2)]
+
+
+def test_run_batch_respects_concurrency(tmp_path, monkeypatch):
+    current = max_seen = 0
+
+    async def fake_run_call(settings, persona, run_dir, index=0):
+        nonlocal current, max_seen
+        current += 1
+        max_seen = max(max_seen, current)
+        await asyncio.sleep(0.05)
+        current -= 1
+        d = run_dir / f"{persona.id}-{index:02d}"
+        d.mkdir(parents=True, exist_ok=True)
+        return d
+
+    monkeypatch.setattr(orchestrator, "run_call", fake_run_call)
+    picks = pick_personas([persona(1), dataclasses.replace(persona(1), id="p98")], 5)
+    paths = asyncio.run(orchestrator.run_batch(SETTINGS, picks, tmp_path, concurrency=2))
+    assert len(paths) == 5 and max_seen == 2
+
+
+def test_run_batch_survives_one_failed_call(tmp_path, monkeypatch):
+    async def fake_run_call(settings, persona, run_dir, index=0):
+        if persona.id == "p98" and index == 0:
+            raise RuntimeError("boom")
+        d = run_dir / f"{persona.id}-{index:02d}"
+        d.mkdir(parents=True, exist_ok=True)
+        return d
+
+    monkeypatch.setattr(orchestrator, "run_call", fake_run_call)
+    picks = pick_personas([persona(1), dataclasses.replace(persona(1), id="p98")], 5)
+    paths = asyncio.run(orchestrator.run_batch(SETTINGS, picks, tmp_path, concurrency=2))
+    assert len(paths) == 4 and all(p.exists() for p in paths)

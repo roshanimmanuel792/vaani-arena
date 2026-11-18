@@ -30,7 +30,7 @@ def new_server() -> AgentServer:
     load_dotenv()  # AgentServer() reads LIVEKIT_* from os.environ when it is created
     # A cold job start on Windows can exceed the 10 s default; the timed-out spawn then still runs the job
     # next to its retry, and one of them gets killed mid-call. Keep one runner warm and allow a slow start.
-    return AgentServer(initialize_process_timeout=60.0, num_idle_processes=1)
+    return AgentServer(initialize_process_timeout=60.0, num_idle_processes=2)
 
 
 class ArenaAgent(Agent):
