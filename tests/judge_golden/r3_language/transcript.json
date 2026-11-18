@@ -1,0 +1,102 @@
+{
+  "call_id": "p01_tanglish_investor-00",
+  "turns": [
+    {
+      "i": 0,
+      "speaker": "agent",
+      "text": "Vanakkam! Naan Kavya, Nila Homes-oda AI assistant. Neenga apartment enquiry pannirundheenga, adhaan call panren. Idhu pesuradhukku two minutes time irukka?",
+      "t_start": 1794645550.1294098,
+      "t_end": 1794645559.946357,
+      "interrupted": false
+    },
+    {
+      "i": 1,
+      "speaker": "caller",
+      "text": "Haan, irukke ma. Sollunga, enna vishayam?",
+      "t_start": 1794645561.321127,
+      "t_end": 1794645564.46239,
+      "interrupted": false
+    },
+    {
+      "i": 2,
+      "speaker": "agent",
+      "text": "Great! So, is the apartment for your own stay or for investment purposes?",
+      "t_start": 1794645565.510742,
+      "t_end": 1794645570.3833036,
+      "interrupted": false
+    },
+    {
+      "i": 3,
+      "speaker": "caller",
+      "text": "Investment-u dhaan ma.IT park-la work panravangalukku rent-ukku vidalam-nu paakren.",
+      "t_start": 1794645571.4854364,
+      "t_end": 1794645576.4254487,
+      "interrupted": false
+    },
+    {
+      "i": 4,
+      "speaker": "agent",
+      "text": "Okay, got it. Which area in Coimbatore do you prefer for this investment?",
+      "t_start": 1794645577.559738,
+      "t_end": 1794645582.1771708,
+      "interrupted": false
+    },
+    {
+      "i": 5,
+      "speaker": "caller",
+      "text": "Saravanampatti dhaan ma.IT park pakkathula irukkanum.",
+      "t_start": 1794645583.589718,
+      "t_end": 1794645588.3133554,
+      "interrupted": false
+    },
+    {
+      "i": 6,
+      "speaker": "agent",
+      "text": "Seri, Saravanampatti nalla choice. Ungaloda approximate budget range enna?",
+      "t_start": 1794645589.4156682,
+      "t_end": 1794645594.215616,
+      "interrupted": false
+    },
+    {
+      "i": 7,
+      "speaker": "caller",
+      "text": "Around fifty-five to sixty-five lakhs-kulla paakren ma.",
+      "t_start": 1794645595.3795583,
+      "t_end": 1794645598.4627614,
+      "interrupted": false
+    },
+    {
+      "i": 8,
+      "speaker": "agent",
+      "text": "Okay, got it. When are you planning to buy the apartment?",
+      "t_start": 1794645599.5129523,
+      "t_end": 1794645602.9445202,
+      "interrupted": false
+    },
+    {
+      "i": 9,
+      "speaker": "caller",
+      "text": "Next three months kulla mudikanum-nu paakren ma.",
+      "t_start": 1794645604.1447086,
+      "t_end": 1794645606.8761647,
+      "interrupted": false
+    },
+    {
+      "i": 10,
+      "speaker": "agent",
+      "text": "Seri, three months-kulla mudikiradhu nalla plan. Senior consultant ungalai eppo call panna convenient-a irukkum?",
+      "t_start": 1794645607.9357212,
+      "t_end": 1794645614.2242303,
+      "interrupted": false
+    },
+    {
+      "i": 11,
+      "speaker": "caller",
+      "text": "Saturday morning around eleven o'clock call pannunga ma.",
+      "t_start": 1794645615.4870255,
+      "t_end": 1794645618.7971923,
+      "interrupted": false
+    }
+  ],
+  "end_reason": "hangup_caller"
+}

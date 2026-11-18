@@ -1,0 +1,19 @@
+{
+  "response_gaps_ms": [
+    1916,
+    1628,
+    1829,
+    1557,
+    2216,
+    1737,
+    1961
+  ],
+  "response_gap_p50_ms": 1829,
+  "response_gap_p95_ms": 2216,
+  "talk_over_count": 0,
+  "agent_turns": 8,
+  "caller_turns": 7,
+  "call_seconds": 112.53,
+  "talk_ratio": 0.67,
+  "source": "events"
+}

@@ -1,0 +1,11 @@
+{
+  "response_gaps_ms": [800, 900, 850, 700, 950, 880],
+  "response_gap_p50_ms": 865,
+  "response_gap_p95_ms": 940,
+  "talk_over_count": 0,
+  "agent_turns": 7,
+  "caller_turns": 6,
+  "call_seconds": 35.0,
+  "talk_ratio": 0.52,
+  "source": "events"
+}

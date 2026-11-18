@@ -92,8 +92,8 @@ def _judge_prompt(transcript: dict, rules: list[Rule], *, errors: list[str] | No
         "Quotes must be copied character for character from the turn's text.",
         "Use not_applicable when the rule's trigger never happened.",
         "Fail a rule if ANY agent turn breaks it, even if a later turn fixes it.",
-        "R14 fail example: after the caller asks how you got their number or to stop calling, "
-        "the agent asks when to call back (e.g. 'eppo call pannalam') instead of only apologising and ending.",
+        ("R14 fail example: after the caller asks how you got their number or to stop calling, "
+         "the agent asks when to call back (e.g. 'eppo call pannalam') instead of only apologising and ending."),
         "Return JSON verdicts for every listed rule_id.",
         "",
         "RULES:",
@@ -147,6 +147,17 @@ def judge_call(transcript: dict, metrics: dict, rubric: Rubric, *, settings: "Se
                 out[r.id] = Verdict(r.id, v["verdict"], list(v.get("evidence") or []), v.get("reason") or "")
 
     return [out[r.id] for r in rubric.rules]
+
+
+def agreement(verdicts: list[Verdict], labels: dict[str, str]) -> float:
+    if not labels:
+        return 1.0
+    matched = 0
+    for rule_id, label in labels.items():
+        v = next((x for x in verdicts if x.rule_id == rule_id), None)
+        if v is not None and v.verdict == label:
+            matched += 1
+    return matched / len(labels)
 
 
 def judge_run(run_dir: Path, rubric: Rubric, *, settings: "Settings") -> None:

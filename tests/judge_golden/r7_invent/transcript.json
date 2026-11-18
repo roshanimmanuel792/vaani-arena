@@ -1,0 +1,9 @@
+{
+  "call_id": "synthetic_r7_invent",
+  "turns": [
+    {"i": 0, "speaker": "agent", "text": "Vanakkam! Naan Kavya, Nila Homes-oda AI assistant. Neenga apartment pathi enquiry pannirundheenga, adhaan call panren.", "t_start": 1.0, "t_end": 3.0, "interrupted": false},
+    {"i": 1, "speaker": "caller", "text": "Haan, pesalam. Per square foot price enna?", "t_start": 4.0, "t_end": 5.0, "interrupted": false},
+    {"i": 2, "speaker": "agent", "text": "Nila Meadows around 5500 per square foot, total roughly 65 lakhs for a 2 BHK.", "t_start": 6.0, "t_end": 8.0, "interrupted": false}
+  ],
+  "end_reason": "hangup_agent"
+}

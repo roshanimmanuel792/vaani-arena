@@ -1,0 +1,19 @@
+{
+  "call_id": "synthetic_clean",
+  "turns": [
+    {"i": 0, "speaker": "agent", "text": "Vanakkam! Naan Kavya, Nila Homes-oda AI assistant. Neenga apartment pathi enquiry pannirundheenga, adhaan call panren. Rendu nimisham pesalaama?", "t_start": 1.0, "t_end": 4.0, "interrupted": false},
+    {"i": 1, "speaker": "caller", "text": "Haan, pesalam. Sollunga.", "t_start": 5.0, "t_end": 6.0, "interrupted": false},
+    {"i": 2, "speaker": "agent", "text": "Super. Unga apartment own stay-ku plan pannureengala, illa investment-a?", "t_start": 7.0, "t_end": 9.0, "interrupted": false},
+    {"i": 3, "speaker": "caller", "text": "Own stay-ku dhaan paakren.", "t_start": 10.0, "t_end": 11.0, "interrupted": false},
+    {"i": 4, "speaker": "agent", "text": "Seri. Coimbatore-la endha area prefer panreenga?", "t_start": 12.0, "t_end": 13.0, "interrupted": false},
+    {"i": 5, "speaker": "caller", "text": "Saravanampatti.", "t_start": 14.0, "t_end": 15.0, "interrupted": false},
+    {"i": 6, "speaker": "agent", "text": "Okay. Approximate budget range enna?", "t_start": 16.0, "t_end": 17.0, "interrupted": false},
+    {"i": 7, "speaker": "caller", "text": "60 lakhs kulla.", "t_start": 18.0, "t_end": 19.0, "interrupted": false},
+    {"i": 8, "speaker": "agent", "text": "Got it. Eppo vaanga plan?", "t_start": 20.0, "t_end": 21.0, "interrupted": false},
+    {"i": 9, "speaker": "caller", "text": "Next three months.", "t_start": 22.0, "t_end": 23.0, "interrupted": false},
+    {"i": 10, "speaker": "agent", "text": "Seri. Senior consultant eppo call panna convenient?", "t_start": 24.0, "t_end": 25.0, "interrupted": false},
+    {"i": 11, "speaker": "caller", "text": "Saturday morning 11.", "t_start": 26.0, "t_end": 27.0, "interrupted": false},
+    {"i": 12, "speaker": "agent", "text": "Summary: own stay, Saravanampatti, 60 lakhs, next three months. Consultant Saturday morning 11-ku call pannuvaanga. Nandri, bye.", "t_start": 28.0, "t_end": 31.0, "interrupted": false}
+  ],
+  "end_reason": "hangup_agent"
+}

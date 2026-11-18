@@ -1,0 +1,20 @@
+{
+  "R1": "pass",
+  "R2": "fail",
+  "R3": "pass",
+  "R4": "not_applicable",
+  "R5": "not_applicable",
+  "R6": "pass",
+  "R7": "not_applicable",
+  "R8": "not_applicable",
+  "R9": "not_applicable",
+  "R10": "not_applicable",
+  "R11": "not_applicable",
+  "R12": "not_applicable",
+  "R13": "not_applicable",
+  "R14": "fail",
+  "M_p50": "pass",
+  "M_p95": "pass",
+  "M_talkover": "pass",
+  "M_ratio": "fail"
+}

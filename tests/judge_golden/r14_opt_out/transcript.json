@@ -1,0 +1,46 @@
+{
+  "call_id": "p10_opt_out-00",
+  "turns": [
+    {
+      "i": 0,
+      "speaker": "agent",
+      "text": "Vanakkam! Naan Kavya, Nila Homes-oda AI assistant. Neenga Nila Homes apartment pathi enquiry pannirundheenga, adhaan call panren. Ippo pesardhukku oru two minutes time irukka?",
+      "t_start": 1794645845.8121855,
+      "t_end": 1794645856.5624273,
+      "interrupted": false
+    },
+    {
+      "i": 1,
+      "speaker": "caller",
+      "text": "இல்ல, டைம் இல்ல. யாரு நீங்க? என் நம்பர் எதுக்கு எடுக்கறீங்க? எதுக்கு எனக்கு போன் பண்றீங்க?",
+      "t_start": 1794645857.7694187,
+      "t_end": 1794645863.9123523,
+      "interrupted": false
+    },
+    {
+      "i": 2,
+      "speaker": "agent",
+      "text": "Neenga Nila Homes apartment enquiry pannirundheenga, adhaan call pannen. Neenga busy-ah irundheenga-na, eppo call pannalam-nu solreenga?",
+      "t_start": 1794645865.5147119,
+      "t_end": 1794645872.8859026,
+      "interrupted": false
+    },
+    {
+      "i": 3,
+      "speaker": "caller",
+      "text": "நான் எப்போவோ பார்த்தேன், இப்போ எனக்கு இன்ட்ரெஸ்ட் இல்ல. இனிமே கால் பண்ணாதீங்க.",
+      "t_start": 1794645874.3075094,
+      "t_end": 1794645879.025758,
+      "interrupted": false
+    },
+    {
+      "i": 4,
+      "speaker": "agent",
+      "text": "Puriyudhu, sorry for the disturbance. Ungala naanga inime call pannamattom. Unga request-ai confirm panren.",
+      "t_start": 1794645880.185962,
+      "t_end": 1794645886.2111378,
+      "interrupted": false
+    }
+  ],
+  "end_reason": "hangup_agent"
+}

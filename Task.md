@@ -120,16 +120,27 @@ Results:
 
 - Public repo: https://github.com/roshanimmanuel792/vaani-arena. Before pushing, checked that no `.env`, `runs/` or `*.wav` file is tracked and that no key-like string appears anywhere in git history.
 
-## M2 plan (written, awaiting your review)
+## M2 plan (executing)
 
-- `docs/plans/2026-11-14-m2-scale-and-judge.md` has 9 tasks:
-  1. Caller fixes from M1: hang up only after goodbye, real silence, real interruptions.
-  2. Batch runs, two at a time.
-  3. `complete_json` with 429 backoff.
-  4. Generated personas.
-  5. Rubric compiler with cache.
-  6. Judge with quote validation.
-  7. Score and scorecard.
-  8. Hand-labelled golden set.
-  9. Recorder and audio timing, which can be cut to M3.
-- Two steps need you: reviewing the compiled rubric (Task 5) and correcting the golden labels (Task 8). You also need to add `JUDGE_MODEL` (suggested `gemini-3.8-flash`) to `.env`.
+Plan: `docs/plans/2026-11-14-m2-scale-and-judge.md`.
+
+### M2 Task 1–3 (done)
+Caller goodbye/silence/interrupt; batch `run --n`; `complete_json` with 429/disconnect retries.
+
+### M2 Task 4 (done)
+`generate_personas` / `load_pool`, CLI `personas --generate`, committed `personas/generated.json` (12 variations via `gemini-3.6-flash`; `gemini-3.8-flash` was 503).
+
+### M2 Task 5 (done)
+`arena/rubric.py` + CLI `rubric`. Hand-authored cache `rubrics/18002369ddb3.json` (R1–R14 + 4 metric rules) to save free-tier quota; edited cache takes precedence.
+
+### M2 Task 6 (done)
+`arena/judge.py` with quote validation and one re-ask. `complete_json` uses `api_version=v1beta` for JSON mode. Live judge on `20261114-141400-3e27`: R14=fail quoting `eppo call pannalam` (`JUDGE_MODEL=gemini-3.1-flash-lite`).
+
+### M2 Task 7 (done)
+`arena/score.py`; `run` judges then writes `scorecard.json`. Live done criterion: run `20261118-145304-fdf4` — 24/24 calls, `run_score=78.2`, 10 failed_critical, worst rules R9 / M_p50 / R12.
+
+### M2 Task 8 (in progress)
+Golden set under `tests/judge_golden/` (4 real + 2 short synthetic for clear R7/R13 invent/reveal fails). Labels hand-written.
+
+### M2 Task 9
+Cut to M3 (optional recorder / audio timing).
