@@ -28,3 +28,8 @@ def test_defaults():
 def test_override():
     s = load_settings({**REQUIRED, "USER_AWAY_TIMEOUT": "4.5", "TARGET_MODEL": "gemini-3.8-live"})
     assert s.user_away_timeout == 4.5 and s.target_model == "gemini-3.8-live"
+
+
+def test_judge_model_from_env():
+    assert load_settings(REQUIRED).judge_model is None
+    assert load_settings({**REQUIRED, "JUDGE_MODEL": "gemini-3.8-flash"}).judge_model == "gemini-3.8-flash"

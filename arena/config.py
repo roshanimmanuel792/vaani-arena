@@ -24,6 +24,7 @@ class Settings:
     target_prompt: Path
     runs_dir: Path
     user_away_timeout: float
+    judge_model: str | None
 
 
 def load_settings(env: Mapping[str, str] | None = None) -> Settings:
@@ -44,4 +45,5 @@ def load_settings(env: Mapping[str, str] | None = None) -> Settings:
         target_prompt=Path(env.get("TARGET_PROMPT") or "prompts/target_kavya.md"),
         runs_dir=Path(env.get("RUNS_DIR") or "runs"),
         user_away_timeout=float(env.get("USER_AWAY_TIMEOUT") or 6.0),
+        judge_model=env.get("JUDGE_MODEL") or None,
     )
