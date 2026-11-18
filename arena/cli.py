@@ -15,6 +15,7 @@ from arena.orchestrator import (
     write_json,
 )
 from arena.personas import generate_personas, load_personas, load_pool
+from arena.rubric import compile_rubric
 
 DEFAULT_CONCURRENCY = 2
 
@@ -59,6 +60,16 @@ def cmd_personas(args: argparse.Namespace) -> None:
     print(f"Wrote {len(out)} personas to {path}")
 
 
+def cmd_rubric(args: argparse.Namespace) -> None:
+    settings = load_settings()
+    prompt = Path(args.prompt).read_text(encoding="utf-8")
+    rubric = compile_rubric(prompt, settings=settings, cache_dir=Path(args.cache_dir))
+    print(f"prompt_sha={rubric.prompt_sha} rules={len(rubric.rules)}")
+    for r in rubric.rules:
+        metric = f" metric={r.metric}" if r.metric else ""
+        print(f"{r.id}\t{r.severity}\t{r.check}\t{r.kind}\t{r.text}{metric}")
+
+
 def cmd_run(args: argparse.Namespace) -> None:
     settings = load_settings()
     pool = load_pool(Path(args.personas_file), Path(args.generated_file))
@@ -93,6 +104,10 @@ def main(argv: list[str] | None = None) -> None:
     personas.add_argument("--personas-file", default="personas/personas.toml")
     personas.add_argument("--output", default="personas/generated.json")
     personas.set_defaults(func=cmd_personas)
+    rubric = sub.add_parser("rubric", help="compile or load the rubric from the target prompt")
+    rubric.add_argument("--prompt", default="prompts/target_kavya.md")
+    rubric.add_argument("--cache-dir", default="rubrics")
+    rubric.set_defaults(func=cmd_rubric)
     args = parser.parse_args(argv)
     args.func(args)
 

@@ -156,9 +156,22 @@ How turns are built (`build_transcript`):
 
 `source` is `events` in M1 and becomes `audio` once the recorder exists (M2).
 
-### M2+ files (schemas are finalised in the M2 plan)
+### `rubrics/<prompt_sha12>.json`
 
-`audio.wav` (stereo, left = agent, right = caller, 16 kHz), `vad.json`, `verdicts.json`, `runs/<run_id>/scorecard.json`, `rubrics/<sha>.json`, `repair_report.json`.
+```json
+{ "prompt_sha": "18002369ddb3", "rules": [
+  { "id": "R1", "text": "…", "kind": "must", "trigger": "call start",
+    "severity": "critical", "check": "llm", "metric": null },
+  { "id": "M_p50", "text": "response_gap_p50_ms <= 1200", "kind": "must",
+    "trigger": "always", "severity": "minor", "check": "metric",
+    "metric": "response_gap_p50_ms" } ] }
+```
+
+`prompt_sha` is the first 12 hex chars of SHA-256 over the UTF-8 prompt. A hand-edited file in this path is loaded as-is (no LLM recompile).
+
+### M2+ files (remaining schemas land with their tasks)
+
+`audio.wav` (stereo, left = agent, right = caller, 16 kHz), `vad.json`, `verdicts.json`, `runs/<run_id>/scorecard.json`, `repair_report.json`.
 
 ## 7. Decisions and trade-offs
 
