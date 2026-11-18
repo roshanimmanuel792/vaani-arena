@@ -139,8 +139,13 @@ Caller goodbye/silence/interrupt; batch `run --n`; `complete_json` with 429/disc
 ### M2 Task 7 (done)
 `arena/score.py`; `run` judges then writes `scorecard.json`. Live done criterion: run `20261118-145304-fdf4` — 24/24 calls, `run_score=78.2`, 10 failed_critical, worst rules R9 / M_p50 / R12.
 
-### M2 Task 8 (in progress)
-Golden set under `tests/judge_golden/` (4 real + 2 short synthetic for clear R7/R13 invent/reveal fails). Labels hand-written.
+### M2 Task 8 (done)
+Golden set under `tests/judge_golden/` (4 real + 2 short synthetic for clear R7/R13 invent/reveal fails). Labels hand-written. Live `test_judge_agrees_with_golden_set` passed (mean agreement ≈ 0.93).
 
 ### M2 Task 9
 Cut to M3 (optional recorder / audio timing).
+
+### M2 exit
+- Suite green; ruff clean.
+- Done criterion run: `20261118-145304-fdf4` (`run_score=78.2`).
+- Review still useful: golden labels and the hand-authored rubric if you want tweaks.
