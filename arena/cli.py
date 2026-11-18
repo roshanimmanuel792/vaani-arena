@@ -14,7 +14,7 @@ from arena.orchestrator import (
     run_call,
     write_json,
 )
-from arena.personas import load_personas
+from arena.personas import generate_personas, load_personas, load_pool
 
 DEFAULT_CONCURRENCY = 2
 
@@ -50,9 +50,18 @@ def cmd_call(args: argparse.Namespace) -> None:
     _print_call(asyncio.run(run_call(settings, persona, run_dir)))
 
 
+def cmd_personas(args: argparse.Namespace) -> None:
+    settings = load_settings()
+    seeds = list(load_personas(Path(args.personas_file)).values())
+    out = generate_personas(seeds, args.generate, settings=settings)
+    path = Path(args.output)
+    path.write_text(json.dumps([p.to_dict() for p in out], ensure_ascii=False, indent=2), encoding="utf-8")
+    print(f"Wrote {len(out)} personas to {path}")
+
+
 def cmd_run(args: argparse.Namespace) -> None:
     settings = load_settings()
-    pool = list(load_personas(Path(args.personas_file)).values())
+    pool = load_pool(Path(args.personas_file), Path(args.generated_file))
     picks = pick_personas(pool, args.n)
     run_id = new_run_id()
     run_dir = settings.runs_dir / run_id
@@ -77,7 +86,13 @@ def main(argv: list[str] | None = None) -> None:
     run.add_argument("--n", type=int, required=True)
     run.add_argument("--concurrency", type=int, default=DEFAULT_CONCURRENCY)
     run.add_argument("--personas-file", default="personas/personas.toml")
+    run.add_argument("--generated-file", default="personas/generated.json")
     run.set_defaults(func=cmd_run)
+    personas = sub.add_parser("personas", help="generate persona variations with the judge model")
+    personas.add_argument("--generate", type=int, required=True)
+    personas.add_argument("--personas-file", default="personas/personas.toml")
+    personas.add_argument("--output", default="personas/generated.json")
+    personas.set_defaults(func=cmd_personas)
     args = parser.parse_args(argv)
     args.func(args)
 

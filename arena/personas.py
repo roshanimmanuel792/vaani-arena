@@ -1,6 +1,13 @@
+import json
+import re
 import tomllib
+from collections.abc import Callable
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from arena.config import Settings
 
 LANGUAGE_STYLE = {
     "tanglish": "Spoken Coimbatore Tamil mixed with English words, in Latin script (Tanglish), "
@@ -91,6 +98,60 @@ def load_personas(path: Path) -> dict[str, Persona]:
         _validate(p)
         personas[p.id] = p
     return personas
+
+
+PERSONA_JSON_SCHEMA = {
+    "type": "object",
+    "properties": {
+        "name": {"type": "string"},
+        "temperament": {"type": "string"},
+        "goal": {"type": "string"},
+        "voice": {"type": "string"},
+        "facts": {"type": "object", "additionalProperties": {"type": "string"}},
+        "max_seconds": {"type": "integer"},
+        "probes": {"type": "array", "items": {"type": "string"}},
+    },
+    "required": ["name", "temperament", "goal", "voice", "facts", "max_seconds", "probes"],
+}
+
+
+def _seed_suffix(seed_id: str) -> str:
+    return re.sub(r"^p\d+_", "", seed_id)
+
+
+def generate_personas(seeds: list[Persona], n: int, *, settings: "Settings",
+                      complete: Callable | None = None) -> list[Persona]:
+    from arena.llm import complete_json
+    complete = complete or complete_json
+    out = []
+    for i in range(n):
+        seed = seeds[i % len(seeds)]
+        pid = f"g{i + 1:02d}_{_seed_suffix(seed.id)}"
+        prompt = (
+            f"Invent one fictional Indian caller persona variation of this seed. "
+            f"Keep the same language={seed.language!r} and behaviours={list(seed.behaviours)!r}. "
+            f"Return JSON with name, temperament, goal, voice (not Aoede; pick from "
+            f"Puck,Charon,Kore,Fenrir,Leda,Orus,Zephyr), facts (keys subset of "
+            f"{list(FACT_LABELS)}), max_seconds, probes. All facts fictional; if Aadhaar appears "
+            f"use only 1234 5678 9012. Seed: {json.dumps(seed.to_dict(), ensure_ascii=False)}"
+        )
+        raw = complete(prompt, PERSONA_JSON_SCHEMA, settings=settings)
+        p = Persona.from_dict({
+            **raw, "id": pid, "language": seed.language, "behaviours": list(seed.behaviours),
+        })
+        _validate(p)
+        out.append(p)
+    return out
+
+
+def load_pool(seed_path: Path, generated_path: Path) -> list[Persona]:
+    pool = list(load_personas(seed_path).values())
+    if generated_path.exists():
+        for d in json.loads(generated_path.read_text(encoding="utf-8")):
+            p = Persona.from_dict(d)
+            _validate(p)
+            pool.append(p)
+    return pool
 
 
 def caller_instructions(p: Persona) -> str:

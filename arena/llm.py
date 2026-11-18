@@ -9,7 +9,10 @@ from arena.config import ConfigError, Settings
 
 def _is_retryable(e: Exception) -> bool:
     code = getattr(e, "code", None) or getattr(getattr(e, "response", None), "status_code", None)
-    return code in (429, 503)
+    if code in (429, 503):
+        return True
+    name = type(e).__name__
+    return name in ("RemoteProtocolError", "ConnectError", "ReadTimeout", "WriteTimeout", "ConnectTimeout")
 
 
 def complete_json(prompt: str, schema: dict, *, settings: Settings, client=None, max_retries: int = 4) -> dict:

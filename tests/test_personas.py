@@ -87,3 +87,39 @@ def test_caller_hangs_up_only_after_goodbye():
 
 def test_goes_silent_line_uses_tool():
     assert "stay_silent" in BEHAVIOUR_LINES["goes_silent"]
+
+
+def test_generate_personas_ids_and_inheritance():
+    from arena.config import load_settings
+    from arena.personas import generate_personas
+    seeds = list(load_personas(SEED).values())[:2]
+    settings = load_settings({"LIVEKIT_URL": "wss://x", "LIVEKIT_API_KEY": "k",
+                              "LIVEKIT_API_SECRET": "s", "GOOGLE_API_KEY": "g", "JUDGE_MODEL": "m"})
+
+    def fake_complete(prompt, schema, *, settings, client=None, max_retries=4):
+        return {"name": "Fake", "temperament": "calm", "goal": "buy", "voice": "Puck",
+                "facts": {"purpose": "Own stay"}, "max_seconds": 120, "probes": ["R1"]}
+
+    out = generate_personas(seeds, 2, settings=settings, complete=fake_complete)
+    assert [p.id for p in out] == ["g01_tanglish_investor", "g02_english_price_pusher"]
+    assert out[0].language == seeds[0].language and out[0].behaviours == seeds[0].behaviours
+
+
+def test_generate_personas_rejects_invalid():
+    from arena.config import load_settings
+    from arena.personas import generate_personas
+    seeds = [load_personas(SEED)["p01_tanglish_investor"]]
+    settings = load_settings({"LIVEKIT_URL": "wss://x", "LIVEKIT_API_KEY": "k",
+                              "LIVEKIT_API_SECRET": "s", "GOOGLE_API_KEY": "g", "JUDGE_MODEL": "m"})
+
+    def fake_complete(prompt, schema, *, settings, client=None, max_retries=4):
+        return {"name": "Bad", "temperament": "x", "goal": "y", "voice": "Aoede",
+                "facts": {}, "max_seconds": 120, "probes": []}
+
+    with pytest.raises(ValueError, match="Aoede"):
+        generate_personas(seeds, 1, settings=settings, complete=fake_complete)
+
+
+def test_load_pool_without_generated_file(tmp_path):
+    from arena.personas import load_pool
+    assert [p.id for p in load_pool(SEED, tmp_path / "missing.json")] == list(load_personas(SEED))
