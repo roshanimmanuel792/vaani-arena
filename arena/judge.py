@@ -91,6 +91,9 @@ def _judge_prompt(transcript: dict, rules: list[Rule], *, errors: list[str] | No
          "judge language rules on vocabulary, not on script."),
         "Quotes must be copied character for character from the turn's text.",
         "Use not_applicable when the rule's trigger never happened.",
+        "Fail a rule if ANY agent turn breaks it, even if a later turn fixes it.",
+        "R14 fail example: after the caller asks how you got their number or to stop calling, "
+        "the agent asks when to call back (e.g. 'eppo call pannalam') instead of only apologising and ending.",
         "Return JSON verdicts for every listed rule_id.",
         "",
         "RULES:",
