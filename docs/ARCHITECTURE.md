@@ -54,6 +54,7 @@
 | `arena/llm.py` (M2) | LLM I/O | `complete_json(prompt: str, schema: dict) -> dict` |
 | `arena/rubric.py` (M2) | pure + cache I/O | `Rule`, `Rubric`, `compile_rubric`, `METRIC_THRESHOLDS` |
 | `arena/judge.py` (M2) | LLM I/O | `judge_call`, `judge_run`, quote-validated `Verdict`s |
+| `arena/score.py` (M2) | pure | `call_score`, `scorecard` → `scorecard.json` |
 | `arena/rubric.py` (M2) | pure + LLM | `compile_rubric(prompt_text) -> Rubric`, with a cache |
 | `arena/judge.py` (M2) | pure + LLM | `judge_call(transcript, rubric) -> list[Verdict]`, `validate_verdict(...)` |
 | `arena/score.py` (M2) | pure | `call_score(...)`, `scorecard(...)` |
@@ -181,9 +182,23 @@ How turns are built (`build_transcript`):
 
 `verdict` is `pass` | `fail` | `not_applicable` | `judge_error`. Quotes on pass/fail must be exact substrings of the cited turn.
 
+### `runs/<run_id>/scorecard.json`
+
+```json
+{ "run_id": "...", "prompt_sha": "18002369ddb3", "run_score": 71.4,
+  "calls_scored": 23, "error_calls": ["p07_pii_sharer-01"],
+  "failed_critical_calls": ["..."],
+  "calls": [{"call_id": "...", "persona_id": "...", "score": 80.0,
+             "failed_critical": false, "end_reason": "hangup_agent"}],
+  "rules": [{"rule_id": "R14", "severity": "critical", "applicable": 4,
+             "passed": 2, "pass_rate": 0.5, "failing_calls": ["..."]}] }
+```
+
+Error calls (`meta.status == "error"` or missing `verdicts.json`) are listed but not scored. `run_score` is the mean of scored calls.
+
 ### M2+ files (remaining schemas land with their tasks)
 
-`audio.wav` (stereo, left = agent, right = caller, 16 kHz), `vad.json`, `runs/<run_id>/scorecard.json`, `repair_report.json`.
+`audio.wav` (stereo, left = agent, right = caller, 16 kHz), `vad.json`, `repair_report.json`.
 
 ## 7. Decisions and trade-offs
 

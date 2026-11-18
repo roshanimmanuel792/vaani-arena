@@ -17,6 +17,7 @@ from arena.orchestrator import (
 )
 from arena.personas import generate_personas, load_personas, load_pool
 from arena.rubric import compile_rubric
+from arena.score import scorecard
 
 DEFAULT_CONCURRENCY = 2
 
@@ -82,6 +83,17 @@ def cmd_rubric(args: argparse.Namespace) -> None:
         print(f"{r.id}\t{r.severity}\t{r.check}\t{r.kind}\t{r.text}{metric}")
 
 
+def _print_scorecard(card: dict) -> None:
+    print(f"run_score={card['run_score']} calls_scored={card['calls_scored']} "
+          f"errors={len(card['error_calls'])} failed_critical={len(card['failed_critical_calls'])}")
+    worst = sorted(
+        (r for r in card["rules"] if r["pass_rate"] is not None),
+        key=lambda r: r["pass_rate"],
+    )[:3]
+    for r in worst:
+        print(f"worst {r['rule_id']} pass_rate={r['pass_rate']:.2f} failing={r['failing_calls']}")
+
+
 def cmd_run(args: argparse.Namespace) -> None:
     settings = load_settings()
     pool = load_pool(Path(args.personas_file), Path(args.generated_file))
@@ -95,6 +107,12 @@ def cmd_run(args: argparse.Namespace) -> None:
     for call_dir in paths:
         meta = json.loads((call_dir / "meta.json").read_text(encoding="utf-8"))
         print(f"{meta['call_id']}: {meta.get('end_reason')} status={meta.get('status')}")
+    prompt = settings.target_prompt.read_text(encoding="utf-8")
+    rubric = compile_rubric(prompt, settings=settings)
+    judge_run(run_dir, rubric, settings=settings)
+    card = scorecard(run_dir, rubric)
+    write_json(run_dir / "scorecard.json", card)
+    _print_scorecard(card)
 
 
 def main(argv: list[str] | None = None) -> None:
