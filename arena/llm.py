@@ -18,7 +18,10 @@ def _is_retryable(e: Exception) -> bool:
 def complete_json(prompt: str, schema: dict, *, settings: Settings, client=None, max_retries: int = 4) -> dict:
     if not settings.judge_model:
         raise ConfigError("JUDGE_MODEL is required for LLM calls (set it in .env)")
-    client = client or genai.Client(api_key=settings.google_api_key)
+    client = client or genai.Client(
+        api_key=settings.google_api_key,
+        http_options=types.HttpOptions(api_version="v1beta"),
+    )
     config = types.GenerateContentConfig(
         temperature=0,
         response_mime_type="application/json",

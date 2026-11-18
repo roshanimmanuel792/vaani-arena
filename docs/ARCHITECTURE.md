@@ -52,6 +52,8 @@
 | `arena/cli.py` | entry | `call`, `run` (M2), `judge` (M2), `repair` (M3) |
 | `arena/recorder.py` (M2) | LiveKit rtc | Joins as a silent STANDARD participant, writes stereo `audio.wav` and `vad.json` |
 | `arena/llm.py` (M2) | LLM I/O | `complete_json(prompt: str, schema: dict) -> dict` |
+| `arena/rubric.py` (M2) | pure + cache I/O | `Rule`, `Rubric`, `compile_rubric`, `METRIC_THRESHOLDS` |
+| `arena/judge.py` (M2) | LLM I/O | `judge_call`, `judge_run`, quote-validated `Verdict`s |
 | `arena/rubric.py` (M2) | pure + LLM | `compile_rubric(prompt_text) -> Rubric`, with a cache |
 | `arena/judge.py` (M2) | pure + LLM | `judge_call(transcript, rubric) -> list[Verdict]`, `validate_verdict(...)` |
 | `arena/score.py` (M2) | pure | `call_score(...)`, `scorecard(...)` |
@@ -169,9 +171,19 @@ How turns are built (`build_transcript`):
 
 `prompt_sha` is the first 12 hex chars of SHA-256 over the UTF-8 prompt. A hand-edited file in this path is loaded as-is (no LLM recompile).
 
+### `<call_dir>/verdicts.json`
+
+```json
+[ { "rule_id": "R14", "verdict": "fail",
+    "evidence": [{"turn": 4, "quote": "eppo call pannalam"}],
+    "reason": "continued pitching after opt-out" } ]
+```
+
+`verdict` is `pass` | `fail` | `not_applicable` | `judge_error`. Quotes on pass/fail must be exact substrings of the cited turn.
+
 ### M2+ files (remaining schemas land with their tasks)
 
-`audio.wav` (stereo, left = agent, right = caller, 16 kHz), `vad.json`, `verdicts.json`, `runs/<run_id>/scorecard.json`, `repair_report.json`.
+`audio.wav` (stereo, left = agent, right = caller, 16 kHz), `vad.json`, `runs/<run_id>/scorecard.json`, `repair_report.json`.
 
 ## 7. Decisions and trade-offs
 

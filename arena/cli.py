@@ -7,6 +7,7 @@ import time
 from pathlib import Path
 
 from arena.config import load_settings
+from arena.judge import judge_run
 from arena.orchestrator import (
     new_run_id,
     pick_personas,
@@ -60,6 +61,17 @@ def cmd_personas(args: argparse.Namespace) -> None:
     print(f"Wrote {len(out)} personas to {path}")
 
 
+def cmd_judge(args: argparse.Namespace) -> None:
+    settings = load_settings()
+    prompt = settings.target_prompt.read_text(encoding="utf-8")
+    rubric = compile_rubric(prompt, settings=settings)
+    run_dir = settings.runs_dir / args.run_id
+    if not run_dir.is_dir():
+        raise SystemExit(f"unknown run {args.run_id!r}")
+    judge_run(run_dir, rubric, settings=settings)
+    print(f"Judged {run_dir}")
+
+
 def cmd_rubric(args: argparse.Namespace) -> None:
     settings = load_settings()
     prompt = Path(args.prompt).read_text(encoding="utf-8")
@@ -108,6 +120,9 @@ def main(argv: list[str] | None = None) -> None:
     rubric.add_argument("--prompt", default="prompts/target_kavya.md")
     rubric.add_argument("--cache-dir", default="rubrics")
     rubric.set_defaults(func=cmd_rubric)
+    judge = sub.add_parser("judge", help="judge every call in a run against the rubric")
+    judge.add_argument("run_id")
+    judge.set_defaults(func=cmd_judge)
     args = parser.parse_args(argv)
     args.func(args)
 
