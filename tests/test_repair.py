@@ -121,6 +121,20 @@ def test_accept_requires_gain():
     assert accept(before, after2)[0] is True
 
 
+def test_subset_scorecard_mean():
+    from arena.repair import subset_scorecard
+    card = {
+        "run_score": 80.0,
+        "calls": [
+            {"call_id": "a", "score": 50.0},
+            {"call_id": "b", "score": 100.0},
+        ],
+        "rules": [],
+    }
+    assert subset_scorecard(card, ["a"])["run_score"] == 50.0
+    assert subset_scorecard(card, ["a", "b"])["run_score"] == 75.0
+
+
 def test_accept_rejects_regression():
     before = {"run_score": 70.0, "rules": [{"rule_id": "R1", "pass_rate": 1.0}]}
     after = {"run_score": 80.0, "rules": [{"rule_id": "R1", "pass_rate": 0.7}]}

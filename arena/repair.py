@@ -117,6 +117,18 @@ def propose_patch(prompt_text: str, scorecard: dict, rubric: Rubric, *, settings
     return patch
 
 
+def subset_scorecard(card: dict, call_ids: list[str]) -> dict:
+    """Mean score over a call_id subset; rule rates unchanged (full-card)."""
+    wanted = set(call_ids)
+    scores = [c["score"] for c in card.get("calls", [])
+              if c["call_id"] in wanted and c.get("score") is not None]
+    out = dict(card)
+    out["run_score"] = round(sum(scores) / len(scores), 1) if scores else None
+    out["calls_scored"] = len(scores)
+    out["calls"] = [c for c in card.get("calls", []) if c["call_id"] in wanted]
+    return out
+
+
 def accept(before: dict, after: dict, *, min_gain: float = 5.0) -> tuple[bool, str]:
     b = before.get("run_score")
     a = after.get("run_score")
@@ -240,10 +252,12 @@ async def repair_run(settings: "Settings", baseline_run_dir: Path, *, max_attemp
             "persona_ids": [p.id for p, _ in picks], "concurrency": concurrency,
         })
         await run_batch(attempt_settings, picks, after_dir, concurrency=concurrency)
-        judge_run(after_dir, compile_rubric(patched, settings=settings), settings=settings)
-        after = scorecard(after_dir, compile_rubric(patched, settings=settings))
+        after_rubric = compile_rubric(patched, settings=settings)
+        judge_run(after_dir, after_rubric, settings=settings)
+        after = scorecard(after_dir, after_rubric)
         write_json(after_dir / "scorecard.json", after)
-        ok, reason = accept(before, after)
+        before_subset = subset_scorecard(before, subset_ids)
+        ok, reason = accept(before_subset, after)
         report = {
             "baseline_run_id": baseline_run_dir.name,
             "attempt": attempt,
@@ -251,10 +265,11 @@ async def repair_run(settings: "Settings", baseline_run_dir: Path, *, max_attemp
             "reason": reason,
             "target_rules": list(patch.target_rules),
             "patch": patch.to_dict(),
-            "before_score": before.get("run_score"),
+            "before_score": before_subset.get("run_score"),
             "after_score": after.get("run_score"),
             "after_run_id": after_id,
             "history_path": history_path.as_posix(),
+            "subset_call_ids": subset_ids,
             "rules_before_after": _rules_before_after(before, after),
         }
         write_json(baseline_run_dir / "repair_report.json", report)
