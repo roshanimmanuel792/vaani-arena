@@ -51,15 +51,52 @@ class PromptPatch:
         }
 
 
+def _strip_md_bold(text: str) -> str:
+    return text.replace("**", "")
+
+
+def _coerce_find(prompt_text: str, find: str) -> str:
+    n = prompt_text.count(find)
+    if n == 1:
+        return find
+    if n > 1:
+        raise ValueError(f"find occurs more than once: {find!r}")
+    target = _strip_md_bold(find)
+    # Locate the unique prompt window that matches find ignoring ** markers.
+    matches: list[str] = []
+    i = 0
+    while i < len(prompt_text):
+        j, k = i, 0
+        while k < len(target) and j < len(prompt_text):
+            if prompt_text.startswith("**", j):
+                j += 2
+                continue
+            if prompt_text[j] != target[k]:
+                break
+            j += 1
+            k += 1
+        if k == len(target):
+            matches.append(prompt_text[i:j])
+        i += 1
+    uniq = list(dict.fromkeys(matches))
+    if not uniq:
+        raise ValueError(f"find not found: {find!r}")
+    if len(uniq) == 1:
+        return uniq[0]
+    # Same span with/without leading ** — prefer the longest (keeps markdown).
+    best = max(uniq, key=len)
+    if sum(1 for u in uniq if len(u) == len(best)) == 1:
+        return best
+    raise ValueError(f"find occurs more than once: {find!r}")
+
+
 def apply_patch(prompt_text: str, patch: PromptPatch) -> str:
     out = prompt_text
     for edit in patch.edits:
-        count = out.count(edit.find)
-        if count == 0:
-            raise ValueError(f"find not found: {edit.find!r}")
-        if count > 1:
-            raise ValueError(f"find occurs more than once: {edit.find!r}")
-        out = out.replace(edit.find, edit.replace, 1)
+        find = _coerce_find(out, edit.find)
+        if out.count(find) != 1:
+            raise ValueError(f"find occurs more than once: {find!r}")
+        out = out.replace(find, edit.replace, 1)
     return out
 
 
@@ -104,17 +141,31 @@ def propose_patch(prompt_text: str, scorecard: dict, rubric: Rubric, *, settings
         })
     ask = (
         "Propose a MINIMAL prompt patch as exact find/replace edits. "
-        "Each find must be an exact unique substring of the prompt. "
+        "Each find must be copied CHARACTER FOR CHARACTER from the prompt below "
+        "(keep markdown ** markers and punctuation). "
+        "Each find must occur exactly once. "
         "Only strengthen the listed target rules; do not remove other rules. "
         "Prefer short clarifications over rewrites.\n\n"
         f"TARGET_RULES:\n{json.dumps(focus, ensure_ascii=False, indent=2)}\n\n"
         f"PROMPT:\n{prompt_text}"
     )
     raw = complete(ask, PATCH_JSON_SCHEMA, settings=settings)
-    edits = tuple(PromptEdit(**e) for e in raw["edits"])
-    patch = PromptPatch(edits=edits, target_rules=tuple(raw.get("target_rules") or targets))
-    apply_patch(prompt_text, patch)  # validate finds
-    return patch
+    last_err: Exception | None = None
+    for round_i in range(2):
+        edits = tuple(PromptEdit(**e) for e in raw["edits"])
+        patch = PromptPatch(edits=edits, target_rules=tuple(raw.get("target_rules") or targets))
+        try:
+            apply_patch(prompt_text, patch)
+            return patch
+        except ValueError as e:
+            last_err = e
+            if round_i == 1:
+                break
+            raw = complete(
+                ask + f"\n\nPrevious edits failed validation: {e}. "
+                "Copy find strings exactly from the PROMPT.",
+                PATCH_JSON_SCHEMA, settings=settings)
+    raise last_err  # type: ignore[misc]
 
 
 def subset_scorecard(card: dict, call_ids: list[str]) -> dict:
@@ -144,7 +195,7 @@ def accept(before: dict, after: dict, *, min_gain: float = 5.0) -> tuple[bool, s
             continue
         after_rate = after_rates.get(rid)
         if after_rate is None:
-            return False, f"{rid} missing after"
+            continue  # not applicable in the re-run subset
         if after_rate < 0.8:
             return False, f"{rid} regressed {rate:.2f} -> {after_rate:.2f}"
     return True, f"gain {gain:.1f}"

@@ -47,6 +47,19 @@ def test_apply_patch_rejects_ambiguous_find():
         apply_patch("aa aa", PromptPatch(edits=(PromptEdit("aa", "b", "x"),), target_rules=()))
 
 
+def test_apply_patch_coerces_missing_markdown_bold():
+    text = "**R3. Language.** Start in Tanglish. Never ask to switch."
+    patch = PromptPatch(
+        edits=(PromptEdit(
+            "R3. Language. Start in Tanglish. Never ask to switch.",
+            "R3. Language. Start in Tanglish. Always match the caller. Never ask to switch.",
+            "fix"),),
+        target_rules=("R3",),
+    )
+    out = apply_patch(text, patch)
+    assert "Always match the caller." in out
+
+
 def test_top_failing_rules_skips_metrics():
     rubric = _rubric(
         Rule("R12", "close", "must", "t", "critical", "llm"),
