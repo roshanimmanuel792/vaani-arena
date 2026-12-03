@@ -55,6 +55,7 @@
 | `arena/rubric.py` (M2) | pure + cache I/O | `Rule`, `Rubric`, `compile_rubric`, `METRIC_THRESHOLDS` |
 | `arena/judge.py` (M2) | LLM I/O | `judge_call`, `judge_run`, quote-validated `Verdict`s |
 | `arena/score.py` (M2) | pure | `call_score`, `scorecard` → `scorecard.json` |
+| `arena/repair.py` (M3) | pure + LLM | `propose_patch`, `apply_patch`, `accept`, `repair_run` |
 | `arena/rubric.py` (M2) | pure + LLM | `compile_rubric(prompt_text) -> Rubric`, with a cache |
 | `arena/judge.py` (M2) | pure + LLM | `judge_call(transcript, rubric) -> list[Verdict]`, `validate_verdict(...)` |
 | `arena/score.py` (M2) | pure | `call_score(...)`, `scorecard(...)` |
@@ -196,9 +197,23 @@ How turns are built (`build_transcript`):
 
 Error calls (`meta.status == "error"` or missing `verdicts.json`) are listed but not scored. `run_score` is the mean of scored calls.
 
-### M2+ files (remaining schemas land with their tasks)
+### `runs/<run_id>/repair_report.json`
 
-`audio.wav` (stereo, left = agent, right = caller, 16 kHz), `vad.json`, `repair_report.json`.
+```json
+{ "baseline_run_id": "...", "attempt": 1, "accepted": true, "reason": "gain 6.0",
+  "target_rules": ["R12", "R3", "R4"],
+  "patch": {"edits": [{"find": "...", "replace": "...", "rationale": "..."}],
+            "target_rules": ["R12", "R3", "R4"]},
+  "before_score": 78.2, "after_score": 84.2, "after_run_id": "...",
+  "history_path": "prompts/history/target_kavya.v1.md",
+  "rules_before_after": [{"rule_id": "R12", "before": 0.17, "after": 0.6}] }
+```
+
+Accepted patches also overwrite `prompts/target_kavya.md`; every attempt keeps a history file.
+
+### M2+ files (remaining)
+
+`audio.wav` (stereo, left = agent, right = caller, 16 kHz), `vad.json`.
 
 ## 7. Decisions and trade-offs
 

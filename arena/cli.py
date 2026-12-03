@@ -16,6 +16,7 @@ from arena.orchestrator import (
     write_json,
 )
 from arena.personas import generate_personas, load_personas, load_pool
+from arena.repair import repair_run
 from arena.rubric import compile_rubric
 from arena.score import scorecard
 
@@ -94,6 +95,16 @@ def _print_scorecard(card: dict) -> None:
         print(f"worst {r['rule_id']} pass_rate={r['pass_rate']:.2f} failing={r['failing_calls']}")
 
 
+def cmd_repair(args: argparse.Namespace) -> None:
+    settings = load_settings()
+    run_dir = settings.runs_dir / args.run_id
+    if not (run_dir / "scorecard.json").is_file():
+        raise SystemExit(f"run {args.run_id!r} needs scorecard.json")
+    report = asyncio.run(repair_run(
+        settings, run_dir, max_attempts=args.max_attempts, concurrency=args.concurrency))
+    print(json.dumps(report, ensure_ascii=False, indent=2))
+
+
 def cmd_run(args: argparse.Namespace) -> None:
     settings = load_settings()
     pool = load_pool(Path(args.personas_file), Path(args.generated_file))
@@ -141,6 +152,11 @@ def main(argv: list[str] | None = None) -> None:
     judge = sub.add_parser("judge", help="judge every call in a run against the rubric")
     judge.add_argument("run_id")
     judge.set_defaults(func=cmd_judge)
+    repair = sub.add_parser("repair", help="propose prompt patches and re-run a focused subset")
+    repair.add_argument("run_id")
+    repair.add_argument("--max-attempts", type=int, default=3)
+    repair.add_argument("--concurrency", type=int, default=DEFAULT_CONCURRENCY)
+    repair.set_defaults(func=cmd_repair)
     args = parser.parse_args(argv)
     args.func(args)
 
