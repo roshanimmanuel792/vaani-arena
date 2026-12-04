@@ -148,4 +148,10 @@ Cut to M3 (optional recorder / audio timing).
 ### M2 exit
 - Suite green; ruff clean.
 - Done criterion run: `20261118-145304-fdf4` (`run_score=78.2`).
-- Review still useful: golden labels and the hand-authored rubric if you want tweaks.
+- Notes: `docs/plans/m2-notes.md`.
+
+## M3 repair loop (done)
+
+Plan: `docs/plans/2026-11-18-m3-repair-loop.md`. Notes: `docs/plans/m3-notes.md`.
+- Tasks 1–4: `arena/repair.py`, CLI `repair`, subset-fair accept gate.
+- Task 5: attempt 1 on `20261118-145304-fdf4` → after-run `20261204-024138-6b8d`, subset 74.5 → 82.7 (**+8.2, accepted**). History `prompts/history/target_kavya.v1.md` applied to `prompts/target_kavya.md`.
