@@ -15,6 +15,7 @@ markers = ["live: real LiveKit/Gemini calls; needs RUN_LIVE=1 and both workers r
 
 [dependency-groups]
 dev = [
+    "playwright>=1.65.3",
     "pytest>=9.2.0",
     "ruff>=0.17.5",
 ]

@@ -25,7 +25,7 @@ R1, R2, R7, R10, R11, R13, R14, M_talkover (all 100% where applicable). R8 never
 
 - Caller hang-up-before-goodbye was fixed in M2 Task 1; R12 still fails on content (wrong purpose in summary, incomplete close).
 - Golden-set mean agreement ≈ 0.93 with hand labels (`tests/judge_golden/`).
-- Task 9 recorder/audio timing was cut to M3 (optional); event-based metrics remain the scorecard source.
+- Task 9 recorder shipped: hidden `arena-recorder` writes stereo `audio.wav` + `vad.json` (verified 18/18 on `20261204-233555-6c96`). Scorecard still uses **event** metrics; when vad exists, `metrics.audio.json` is written for calibration (raw energy VAD p50 was ~3× event p50 and unfairly tanked T1/T2 vs the M2 baseline).
 - Free-tier `complete_json` needs `api_version=v1beta` for JSON schema mode.
 
 ## M3 accept bar (SPEC §10 / §2)

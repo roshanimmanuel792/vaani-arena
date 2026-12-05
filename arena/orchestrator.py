@@ -43,12 +43,25 @@ def write_json(path: Path, data: dict) -> None:
 
 def finalize_call(call_dir: Path, call_id: str, started_at: float, ended_at: float, timed_out: bool,
                   error: str | None) -> None:
+    from arena.audio import audio_metrics
+
     target = read_events(call_dir / "events.target.jsonl")
     caller = read_events(call_dir / "events.caller.jsonl")
     end_reason = infer_end_reason(target, caller, timed_out, error)
     transcript = build_transcript(call_id, target, caller, end_reason)
     write_json(call_dir / "transcript.json", transcript.to_dict())
-    write_json(call_dir / "metrics.json", call_metrics(transcript, started_at, ended_at).to_dict())
+    # Scorecard stays event-based until energy-VAD thresholds match event gaps (audio p50 was ~3× higher).
+    # Still write metrics.audio.json when vad.json exists for replay/calibration.
+    metrics = call_metrics(transcript, started_at, ended_at)
+    vad_path = call_dir / "vad.json"
+    if vad_path.exists():
+        vad = json.loads(vad_path.read_text(encoding="utf-8"))
+        write_json(call_dir / "metrics.audio.json", audio_metrics(
+            [tuple(x) for x in vad.get("agent", [])],
+            [tuple(x) for x in vad.get("caller", [])],
+            started_at, ended_at,
+        ).to_dict())
+    write_json(call_dir / "metrics.json", metrics.to_dict())
     meta_path = call_dir / "meta.json"
     meta = json.loads(meta_path.read_text(encoding="utf-8")) if meta_path.exists() else {"call_id": call_id}
     meta.update(status="error" if error else "completed", ended_at=ended_at, end_reason=end_reason, error=error)
@@ -84,9 +97,13 @@ async def run_call(settings: Settings, persona: Persona, run_dir: Path, index: i
         "started_at": started_at, "ended_at": None, "end_reason": None, "error": None})
 
     timed_out, error = False, None
+    stop_recorder = asyncio.Event()
+    recorder_task: asyncio.Task | None = None
     lk = api.LiveKitAPI(settings.livekit_url, settings.livekit_api_key, settings.livekit_api_secret)
     try:
         await lk.room.create_room(api.CreateRoomRequest(name=room))
+        from arena.recorder import record_call
+        recorder_task = asyncio.create_task(record_call(settings, room, call_dir, stop_recorder))
         await lk.agent_dispatch.create_dispatch(api.CreateAgentDispatchRequest(
             agent_name="vaani-target", room=room,
             metadata=json.dumps({"call_dir": str(call_dir)}, ensure_ascii=False)))
@@ -112,6 +129,12 @@ async def run_call(settings: Settings, persona: Persona, run_dir: Path, index: i
         error = f"{type(e).__name__}: {e}"
     finally:
         ended_at = time.time()
+        stop_recorder.set()
+        if recorder_task is not None:
+            try:
+                await asyncio.wait_for(recorder_task, timeout=15)
+            except Exception:  # noqa: BLE001 - recording must not block finalize
+                recorder_task.cancel()
         try:
             await lk.room.delete_room(api.DeleteRoomRequest(room=room))
         except Exception as e:  # noqa: BLE001 - a failed delete must not skip finalize_call

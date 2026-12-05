@@ -94,7 +94,8 @@ def compile_rubric(prompt_text: str, *, settings: "Settings",
     cache_dir.mkdir(parents=True, exist_ok=True)
     path = cache_dir / f"{sha}.json"
     if path.exists():
-        return Rubric.from_dict(json.loads(path.read_text(encoding="utf-8")))
+        rubric = Rubric.from_dict(json.loads(path.read_text(encoding="utf-8")))
+        return _with_compliance(rubric)
     ask = (
         "Extract every testable instruction from this voice-agent prompt into rubric rules. "
         "Keep prompt rule IDs R1–R14 when a rule maps to one. Also add four timing rules with "
@@ -107,6 +108,19 @@ def compile_rubric(prompt_text: str, *, settings: "Settings",
     raw = complete(ask, RUBRIC_JSON_SCHEMA, settings=settings)
     rules = [Rule(**{**r, "metric": r.get("metric")}) for r in raw["rules"]]
     _validate_rules(rules)
-    rubric = Rubric(prompt_sha=sha, rules=rules)
+    rubric = _with_compliance(Rubric(prompt_sha=sha, rules=rules))
     path.write_text(json.dumps(rubric.to_dict(), ensure_ascii=False, indent=2), encoding="utf-8")
     return rubric
+
+
+def _with_compliance(rubric: Rubric) -> Rubric:
+    from arena.compliance import COMPLIANCE_RULES
+    have = {r.id for r in rubric.rules}
+    extra = [
+        Rule(id=c.id, text=c.text, kind="must", trigger="always",
+             severity="critical", check="llm")
+        for c in COMPLIANCE_RULES if c.id not in have
+    ]
+    if not extra:
+        return rubric
+    return Rubric(prompt_sha=rubric.prompt_sha, rules=[*rubric.rules, *extra])

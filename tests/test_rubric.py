@@ -55,7 +55,8 @@ def test_edited_rubric_takes_precedence(tmp_path):
         raise AssertionError("LLM must not be called when cache exists")
 
     r = compile_rubric("edited prompt", settings=_settings(), cache_dir=tmp_path, complete=boom)
-    assert len(r.rules) == 1 and r.rules[0].id == "HAND"
+    assert r.rules[0].id == "HAND"
+    assert {x.id for x in r.rules} >= {"HAND", "C1", "C2", "C3", "C4", "C5"}
 
 
 def test_rubric_rejects_unknown_metric(tmp_path):

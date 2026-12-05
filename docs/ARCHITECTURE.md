@@ -56,6 +56,9 @@
 | `arena/judge.py` (M2) | LLM I/O | `judge_call`, `judge_run`, quote-validated `Verdict`s |
 | `arena/score.py` (M2) | pure | `call_score`, `scorecard` → `scorecard.json` |
 | `arena/repair.py` (M3) | pure + LLM | `propose_patch`, `apply_patch`, `accept`, `repair_run` |
+| `arena/audio.py` (M2) | pure | `speech_segments`, `audio_metrics` |
+| `arena/recorder.py` (M2) | LiveKit | hidden participant → `audio.wav` + `vad.json` |
+| `arena/compliance.py` (M4) | pure | `COMPLIANCE_RULES`, `redact` |
 | `arena/rubric.py` (M2) | pure + LLM | `compile_rubric(prompt_text) -> Rubric`, with a cache |
 | `arena/judge.py` (M2) | pure + LLM | `judge_call(transcript, rubric) -> list[Verdict]`, `validate_verdict(...)` |
 | `arena/score.py` (M2) | pure | `call_score(...)`, `scorecard(...)` |
@@ -211,9 +214,9 @@ Error calls (`meta.status == "error"` or missing `verdicts.json`) are listed but
 
 Accepted patches also overwrite `prompts/target_kavya.md`; every attempt keeps a history file.
 
-### M2+ files (remaining)
+### `<call_dir>/vad.json` / `audio.wav`
 
-`audio.wav` (stereo, left = agent, right = caller, 16 kHz), `vad.json`.
+When the recorder succeeds, `vad.json` is `{"agent": [[start,end],...], "caller": [[start,end],...]}` in seconds and `metrics.json` uses `source: "audio"`. `audio.wav` is 48 kHz stereo (left=target, right=caller) and stays gitignored.
 
 ## 7. Decisions and trade-offs
 
